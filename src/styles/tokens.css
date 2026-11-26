@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light dark;
+
+  /* ---------- colour: light mode ---------- */
+  --c-bg: #f4f2ee;            /* page background */
+  --c-surface: #ffffff;       /* panels, sheets, cards */
+  --c-surface-2: #ebe8e2;     /* chips, inactive controls */
+  --c-text: #1d1e21;
+  --c-text-muted: #5b5d63;    /* 6.3:1 on --c-bg */
+  --c-border: #d6d2ca;
+  --c-accent: #b8361a;        /* pins, active states */
+  --c-accent-ink: #ffffff;    /* text/icons on top of accent */
+  --c-accent-soft: #f6ddd5;   /* light tint for selected rows */
+  --c-focus: #1f5fd1;
+  --c-ok: #1f6b3a;
+  --c-warn: #8a5a00;
+  --c-backdrop: rgb(20 20 24 / 0.45);
+  --c-demo-bg: #fff1b8;
+  --c-demo-ink: #4a3b00;
+
+  /* ---------- typography ---------- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fw-normal: 400;
+  --fw-medium: 550;
+  --fw-bold: 700;
+  --lh: 1.45;
+
+  /* ---------- spacing (4 px scale) ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* ---------- shape, size, depth ---------- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --tap: 44px;
+  --pin-size: 36px;
+  --sheet-max-w: 560px;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.06);
+  --shadow-2: 0 -4px 24px rgb(0 0 0 / 0.14);
+
+  /* ---------- motion ---------- */
+  --dur: 220ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---------- map look ---------- */
+  --map-tile-filter: grayscale(0.9) contrast(0.88) brightness(1.06);
+  --map-bg: #e9e7e3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #16171a;
+    --c-surface: #1f2024;
+    --c-surface-2: #2b2d32;
+    --c-text: #ecebe8;
+    --c-text-muted: #a9abb1;
+    --c-border: #3a3c42;
+    --c-accent: #ff7b57;
+    --c-accent-ink: #1a1210;
+    --c-accent-soft: #3d2620;
+    --c-focus: #7fb0ff;
+    --c-ok: #7fd49a;
+    --c-warn: #f0c060;
+    --c-backdrop: rgb(0 0 0 / 0.6);
+    --c-demo-bg: #4a3d00;
+    --c-demo-ink: #fff1b8;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-2: 0 -4px 24px rgb(0 0 0 / 0.6);
+
+    --map-tile-filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.8) contrast(0.9);
+    --map-bg: #1b1c1f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}

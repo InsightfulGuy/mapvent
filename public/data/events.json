@@ -1,0 +1,667 @@
+{
+  "schemaVersion": 1,
+  "note": "SAMPLE DATA. Event names, descriptions, venue names and accessibility values are invented for a portfolio demo. Coordinates only mark general public locations in Zürich. Dates are shifted to the current week by the app (see sampleAnchorWeek).",
+  "sampleAnchorWeek": "2026-11-30",
+  "events": [
+    {
+      "id": "student-zine-exhibition",
+      "title": "Student Zine Exhibition",
+      "category": "art",
+      "start": "2026-11-30T10:00:00+01:00",
+      "end": "2026-11-30T17:00:00+01:00",
+      "venueId": "sample-gallery-kreis1",
+      "venueName": "Sample Gallery Kreis 1",
+      "coordinates": {
+        "lat": 47.3697,
+        "lng": 8.539
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: ground floor, quiet rooms."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Hand-made zines by students, free to browse. Some copies for sale.",
+      "sample": true
+    },
+    {
+      "id": "quiet-sketch-evening",
+      "title": "Quiet Sketch Evening",
+      "category": "art",
+      "start": "2026-11-30T18:30:00+01:00",
+      "end": "2026-11-30T21:00:00+01:00",
+      "venueId": "sample-room-wiedikon",
+      "venueName": "Sample Room Wiedikon",
+      "coordinates": {
+        "lat": 47.3706,
+        "lng": 8.5197
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: small room, seated, no amplification."
+      },
+      "price": 10,
+      "sourceUrl": null,
+      "shortDescription": "Draw together in a calm room. Paper and pencils provided, no experience needed.",
+      "sample": true
+    },
+    {
+      "id": "lake-run-club",
+      "title": "Lake Run Club",
+      "category": "sport",
+      "start": "2026-11-30T18:30:00+01:00",
+      "end": "2026-11-30T19:30:00+01:00",
+      "venueId": "demo-lakeside-seefeld",
+      "venueName": "Demo Lakeside Seefeld",
+      "coordinates": {
+        "lat": 47.355,
+        "lng": 8.5515
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: flat path along the lake."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Easy 5 km along the lake at chatting pace. Everyone waits for everyone.",
+      "sample": true
+    },
+    {
+      "id": "open-stage-monday",
+      "title": "Open Stage Monday",
+      "category": "music",
+      "start": "2026-11-30T20:00:00+01:00",
+      "end": "2026-11-30T23:00:00+01:00",
+      "venueId": "demo-stage-kreis4",
+      "venueName": "Demo Stage Kreis 4",
+      "coordinates": {
+        "lat": 47.3757,
+        "lng": 8.5258
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: entrance at street level."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Sign up at the door, three songs each. Acoustic sets and small bands welcome.",
+      "sample": true
+    },
+    {
+      "id": "lunchtime-acoustic-jam",
+      "title": "Lunchtime Acoustic Jam",
+      "category": "music",
+      "start": "2026-12-01T12:00:00+01:00",
+      "end": "2026-12-01T14:00:00+01:00",
+      "venueId": "sample-room-wiedikon",
+      "venueName": "Sample Room Wiedikon",
+      "coordinates": {
+        "lat": 47.3706,
+        "lng": 8.5197
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: small room, seated, no amplification."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Bring a guitar or just your lunch. Quiet, unplugged, everyone can join.",
+      "sample": true
+    },
+    {
+      "id": "talk-cities-after-dark",
+      "title": "Talk: Cities After Dark",
+      "category": "talk",
+      "start": "2026-12-01T19:00:00+01:00",
+      "end": "2026-12-01T20:30:00+01:00",
+      "venueId": "sample-hall-oerlikon",
+      "venueName": "Sample Hall Oerlikon",
+      "coordinates": {
+        "lat": 47.4113,
+        "lng": 8.5443
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: lift to all floors."
+      },
+      "price": 12,
+      "sourceUrl": null,
+      "shortDescription": "An invented talk about how cities change at night: light, sound and safety.",
+      "sample": true
+    },
+    {
+      "id": "jazz-jam-tuesday",
+      "title": "Jazz Jam Session",
+      "category": "music",
+      "start": "2026-12-01T20:30:00+01:00",
+      "end": "2026-12-02T00:00:00+01:00",
+      "venueId": "demo-cellar-altstadt",
+      "venueName": "Demo Cellar Altstadt",
+      "coordinates": {
+        "lat": 47.3722,
+        "lng": 8.5428
+      },
+      "accessibility": {
+        "stepFree": false,
+        "quiet": false,
+        "notes": "Demo value: steep stairs down to the cellar."
+      },
+      "price": 5,
+      "sourceUrl": null,
+      "shortDescription": "A house trio plays the first set, then the stage is open. Bring your instrument.",
+      "sample": true
+    },
+    {
+      "id": "popup-print-market",
+      "title": "Pop-up Print Market",
+      "category": "art",
+      "start": "2026-12-02T10:00:00+01:00",
+      "end": "2026-12-02T18:00:00+01:00",
+      "venueId": "demo-popup-bellevue",
+      "venueName": "Demo Pop-up Bellevue",
+      "coordinates": {
+        "lat": 47.3656,
+        "lng": 8.5465
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: open square, can get crowded."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Posters, risograph prints and cards from young illustrators.",
+      "sample": true
+    },
+    {
+      "id": "late-gallery-wednesday",
+      "title": "Late Gallery Wednesday",
+      "category": "art",
+      "start": "2026-12-02T17:00:00+01:00",
+      "end": "2026-12-02T21:00:00+01:00",
+      "venueId": "sample-gallery-kreis1",
+      "venueName": "Sample Gallery Kreis 1",
+      "coordinates": {
+        "lat": 47.3697,
+        "lng": 8.539
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: ground floor, quiet rooms."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "The gallery stays open late with a short guided round at 19:00.",
+      "sample": true
+    },
+    {
+      "id": "synth-workshop",
+      "title": "Synth Workshop for Beginners",
+      "category": "music",
+      "start": "2026-12-02T19:00:00+01:00",
+      "end": "2026-12-02T21:30:00+01:00",
+      "venueId": "sample-loft-kreis5",
+      "venueName": "Sample Loft Kreis 5",
+      "coordinates": {
+        "lat": 47.3851,
+        "lng": 8.5171
+      },
+      "accessibility": {
+        "stepFree": false,
+        "quiet": false,
+        "notes": "Demo value: stairs to the first floor, no lift."
+      },
+      "price": 25,
+      "sourceUrl": null,
+      "shortDescription": "Build a first patch on shared synths. Headphones provided.",
+      "sample": true
+    },
+    {
+      "id": "indie-night-three-bands",
+      "title": "Indie Night: Three Small Bands",
+      "category": "music",
+      "start": "2026-12-02T20:00:00+01:00",
+      "end": "2026-12-02T23:30:00+01:00",
+      "venueId": "demo-stage-kreis4",
+      "venueName": "Demo Stage Kreis 4",
+      "coordinates": {
+        "lat": 47.3757,
+        "lng": 8.5258
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: entrance at street level."
+      },
+      "price": 15,
+      "sourceUrl": null,
+      "shortDescription": "Three young local bands, 40 minutes each. Doors at 19:30.",
+      "sample": true
+    },
+    {
+      "id": "coworking-day-creatives",
+      "title": "Co-working Day for Creatives",
+      "category": "other",
+      "start": "2026-12-03T09:00:00+01:00",
+      "end": "2026-12-03T17:00:00+01:00",
+      "venueId": "sample-studio-wipkingen",
+      "venueName": "Sample Studio Wipkingen",
+      "coordinates": {
+        "lat": 47.3935,
+        "lng": 8.5289
+      },
+      "accessibility": {
+        "stepFree": null,
+        "quiet": null,
+        "notes": ""
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Bring a laptop or sketchbook. Coffee on a donation basis.",
+      "sample": true
+    },
+    {
+      "id": "photo-walk-kreis4",
+      "title": "Photo Walk",
+      "category": "art",
+      "start": "2026-12-03T17:30:00+01:00",
+      "end": "2026-12-03T19:00:00+01:00",
+      "venueId": "demo-garden-josefwiese",
+      "venueName": "Demo Garden Josefwiese",
+      "coordinates": {
+        "lat": 47.3881,
+        "lng": 8.5227
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": null,
+        "notes": "Demo value: outdoors on a park lawn."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Meet at the park and walk through the neighbourhood at blue hour. Any camera works.",
+      "sample": true
+    },
+    {
+      "id": "poetry-and-bass",
+      "title": "Poetry & Bass",
+      "category": "other",
+      "start": "2026-12-03T20:00:00+01:00",
+      "end": "2026-12-03T22:30:00+01:00",
+      "venueId": "sample-studio-wipkingen",
+      "venueName": "Sample Studio Wipkingen",
+      "coordinates": {
+        "lat": 47.3935,
+        "lng": 8.5289
+      },
+      "accessibility": {
+        "stepFree": null,
+        "quiet": null,
+        "notes": ""
+      },
+      "price": 8,
+      "sourceUrl": null,
+      "shortDescription": "Spoken word over live bass lines. Open list for new poets.",
+      "sample": true
+    },
+    {
+      "id": "thursday-funk-jam",
+      "title": "Thursday Jam: Funk & Soul",
+      "category": "music",
+      "start": "2026-12-03T21:00:00+01:00",
+      "end": "2026-12-04T00:30:00+01:00",
+      "venueId": "demo-cellar-altstadt",
+      "venueName": "Demo Cellar Altstadt",
+      "coordinates": {
+        "lat": 47.3722,
+        "lng": 8.5428
+      },
+      "accessibility": {
+        "stepFree": false,
+        "quiet": false,
+        "notes": "Demo value: steep stairs down to the cellar."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Drums, bass and keys are set up. Sign up on the board by the stage.",
+      "sample": true
+    },
+    {
+      "id": "cheap-thursday-party",
+      "title": "Cheap Thursday",
+      "category": "party",
+      "start": "2026-12-03T22:00:00+01:00",
+      "end": "2026-12-04T03:00:00+01:00",
+      "venueId": "sample-loft-kreis5",
+      "venueName": "Sample Loft Kreis 5",
+      "coordinates": {
+        "lat": 47.3851,
+        "lng": 8.5171
+      },
+      "accessibility": {
+        "stepFree": false,
+        "quiet": false,
+        "notes": "Demo value: stairs to the first floor, no lift."
+      },
+      "price": 10,
+      "sourceUrl": null,
+      "shortDescription": "Student party with two DJs. Low entry price before midnight.",
+      "sample": true
+    },
+    {
+      "id": "lunchtime-table-tennis",
+      "title": "Lunchtime Table Tennis",
+      "category": "sport",
+      "start": "2026-12-04T12:00:00+01:00",
+      "end": "2026-12-04T14:00:00+01:00",
+      "venueId": "demo-garden-josefwiese",
+      "venueName": "Demo Garden Josefwiese",
+      "coordinates": {
+        "lat": 47.3881,
+        "lng": 8.5227
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": null,
+        "notes": "Demo value: outdoors on a park lawn."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Drop-in table tennis on the outdoor tables. Bats to borrow.",
+      "sample": true
+    },
+    {
+      "id": "street-food-and-dj",
+      "title": "Street Food & DJ",
+      "category": "party",
+      "start": "2026-12-04T17:00:00+01:00",
+      "end": "2026-12-04T22:00:00+01:00",
+      "venueId": "demo-popup-bellevue",
+      "venueName": "Demo Pop-up Bellevue",
+      "coordinates": {
+        "lat": 47.3656,
+        "lng": 8.5465
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: open square, can get crowded."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Food stands and a relaxed DJ set. Free entry, pay for what you eat.",
+      "sample": true
+    },
+    {
+      "id": "songwriters-circle",
+      "title": "Acoustic Songwriters Circle",
+      "category": "music",
+      "start": "2026-12-04T19:30:00+01:00",
+      "end": "2026-12-04T22:00:00+01:00",
+      "venueId": "sample-room-wiedikon",
+      "venueName": "Sample Room Wiedikon",
+      "coordinates": {
+        "lat": 47.3706,
+        "lng": 8.5197
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: small room, seated, no amplification."
+      },
+      "price": 10,
+      "sourceUrl": null,
+      "shortDescription": "Songwriters take turns in a circle, unplugged. Listeners welcome.",
+      "sample": true
+    },
+    {
+      "id": "local-rock-showcase",
+      "title": "Band Showcase: Local Rock",
+      "category": "music",
+      "start": "2026-12-04T21:00:00+01:00",
+      "end": "2026-12-05T00:30:00+01:00",
+      "venueId": "demo-stage-kreis4",
+      "venueName": "Demo Stage Kreis 4",
+      "coordinates": {
+        "lat": 47.3757,
+        "lng": 8.5258
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: entrance at street level."
+      },
+      "price": 18,
+      "sourceUrl": null,
+      "shortDescription": "Four rock bands from the region. Ear plugs at the bar.",
+      "sample": true
+    },
+    {
+      "id": "friday-night-techno",
+      "title": "Friday Night Techno",
+      "category": "party",
+      "start": "2026-12-04T23:00:00+01:00",
+      "end": "2026-12-05T05:00:00+01:00",
+      "venueId": "sample-loft-kreis5",
+      "venueName": "Sample Loft Kreis 5",
+      "coordinates": {
+        "lat": 47.3851,
+        "lng": 8.5171
+      },
+      "accessibility": {
+        "stepFree": false,
+        "quiet": false,
+        "notes": "Demo value: stairs to the first floor, no lift."
+      },
+      "price": 20,
+      "sourceUrl": null,
+      "shortDescription": "Long night with three local DJs. Strobe lights in use.",
+      "sample": true
+    },
+    {
+      "id": "flea-market-morning",
+      "title": "Flea Market Morning",
+      "category": "other",
+      "start": "2026-12-05T09:00:00+01:00",
+      "end": "2026-12-05T15:00:00+01:00",
+      "venueId": "demo-popup-bellevue",
+      "venueName": "Demo Pop-up Bellevue",
+      "coordinates": {
+        "lat": 47.3656,
+        "lng": 8.5465
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: open square, can get crowded."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Second-hand clothes, records and furniture. Bring cash and a bag.",
+      "sample": true
+    },
+    {
+      "id": "open-studio-day",
+      "title": "Open Studio Day",
+      "category": "art",
+      "start": "2026-12-05T11:00:00+01:00",
+      "end": "2026-12-05T17:00:00+01:00",
+      "venueId": "sample-studio-wipkingen",
+      "venueName": "Sample Studio Wipkingen",
+      "coordinates": {
+        "lat": 47.3935,
+        "lng": 8.5289
+      },
+      "accessibility": {
+        "stepFree": null,
+        "quiet": null,
+        "notes": ""
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Artists open their studios. Drop in any time.",
+      "sample": true
+    },
+    {
+      "id": "open-stage-bring-your-band",
+      "title": "Open Stage: Bring Your Band",
+      "category": "music",
+      "start": "2026-12-05T19:00:00+01:00",
+      "end": "2026-12-05T23:00:00+01:00",
+      "venueId": "sample-hall-oerlikon",
+      "venueName": "Sample Hall Oerlikon",
+      "coordinates": {
+        "lat": 47.4113,
+        "lng": 8.5443
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: lift to all floors."
+      },
+      "price": 5,
+      "sourceUrl": null,
+      "shortDescription": "Backline provided (drums, two amps, PA). 20-minute slots, sign up on site.",
+      "sample": true
+    },
+    {
+      "id": "strings-by-candlelight",
+      "title": "Quiet Concert: Strings by Candlelight",
+      "category": "music",
+      "start": "2026-12-05T19:30:00+01:00",
+      "end": "2026-12-05T21:00:00+01:00",
+      "venueId": "sample-gallery-kreis1",
+      "venueName": "Sample Gallery Kreis 1",
+      "coordinates": {
+        "lat": 47.3697,
+        "lng": 8.539
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: ground floor, quiet rooms."
+      },
+      "price": 30,
+      "sourceUrl": null,
+      "shortDescription": "A string quartet plays seated and unamplified. Calm atmosphere.",
+      "sample": true
+    },
+    {
+      "id": "saturday-house-party",
+      "title": "Saturday House Party",
+      "category": "party",
+      "start": "2026-12-05T23:00:00+01:00",
+      "end": "2026-12-06T05:00:00+01:00",
+      "venueId": "sample-loft-kreis5",
+      "venueName": "Sample Loft Kreis 5",
+      "coordinates": {
+        "lat": 47.3851,
+        "lng": 8.5171
+      },
+      "accessibility": {
+        "stepFree": false,
+        "quiet": false,
+        "notes": "Demo value: stairs to the first floor, no lift."
+      },
+      "price": 25,
+      "sourceUrl": null,
+      "shortDescription": "House and disco all night. Cloakroom available.",
+      "sample": true
+    },
+    {
+      "id": "sunday-jazz-brunch-jam",
+      "title": "Sunday Jazz Brunch Jam",
+      "category": "music",
+      "start": "2026-12-06T11:00:00+01:00",
+      "end": "2026-12-06T14:00:00+01:00",
+      "venueId": "demo-cellar-altstadt",
+      "venueName": "Demo Cellar Altstadt",
+      "coordinates": {
+        "lat": 47.3722,
+        "lng": 8.5428
+      },
+      "accessibility": {
+        "stepFree": false,
+        "quiet": false,
+        "notes": "Demo value: steep stairs down to the cellar."
+      },
+      "price": 8,
+      "sourceUrl": null,
+      "shortDescription": "Brunch with a relaxed jam. Players can join after the first set.",
+      "sample": true
+    },
+    {
+      "id": "talk-music-on-a-budget",
+      "title": "Talk: Making Music on a Budget",
+      "category": "talk",
+      "start": "2026-12-06T16:00:00+01:00",
+      "end": "2026-12-06T17:30:00+01:00",
+      "venueId": "sample-room-wiedikon",
+      "venueName": "Sample Room Wiedikon",
+      "coordinates": {
+        "lat": 47.3706,
+        "lng": 8.5197
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: small room, seated, no amplification."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Tips for recording and rehearsing without spending much. Q&A at the end.",
+      "sample": true
+    },
+    {
+      "id": "slow-sunday-sound-bath",
+      "title": "Slow Sunday Sound Bath",
+      "category": "other",
+      "start": "2026-12-06T17:00:00+01:00",
+      "end": "2026-12-06T18:30:00+01:00",
+      "venueId": "demo-lakeside-seefeld",
+      "venueName": "Demo Lakeside Seefeld",
+      "coordinates": {
+        "lat": 47.355,
+        "lng": 8.5515
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": true,
+        "notes": "Demo value: flat path along the lake."
+      },
+      "price": 20,
+      "sourceUrl": null,
+      "shortDescription": "Lie down and listen to gongs and bowls. Mats provided.",
+      "sample": true
+    },
+    {
+      "id": "sunday-blues-jam",
+      "title": "Sunday Evening Blues Jam",
+      "category": "music",
+      "start": "2026-12-06T19:00:00+01:00",
+      "end": "2026-12-06T22:30:00+01:00",
+      "venueId": "demo-stage-kreis4",
+      "venueName": "Demo Stage Kreis 4",
+      "coordinates": {
+        "lat": 47.3757,
+        "lng": 8.5258
+      },
+      "accessibility": {
+        "stepFree": true,
+        "quiet": false,
+        "notes": "Demo value: entrance at street level."
+      },
+      "price": 0,
+      "sourceUrl": null,
+      "shortDescription": "Twelve bars, everyone welcome. A house band keeps it together.",
+      "sample": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Zuri Tonight: events in Zürich",
+  "short_name": "Zuri Tonight",
+  "description": "What can I do tonight near me? Events in Zürich on a map (portfolio demo with sample data).",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f2ee",
+  "theme_color": "#b8361a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

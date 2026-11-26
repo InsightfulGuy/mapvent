@@ -1,0 +1,34 @@
+# Process notes
+
+## v1 decisions
+
+**Demo dates roll with the week.**
+People might open the link weeks after I built it, fixed dates would show an empty app. Sample events are written for one week and shifted onto last/this/next week at load time (same weekday and time, also across summer/winter time). Real events are never shifted.
+
+**Invented venues at real public places.**
+Didn't want to make up facts about real venues (accessibility, prices). But if every accessibility value is unknown, the step-free filter shows nothing. So venue names are obviously fake ("Demo Stage Kreis 4"), pins sit at public squares, and the accessibility values say "Demo value".
+
+**Unknown is not no.**
+Step-free only shows events that are known to be step-free, and says how many were hidden because access is unknown.
+
+**Explain before asking for notifications.**
+The browser prompt is basically one-shot. A short screen comes first, only after adding an event or saving a venue, with a "Not now" that doesn't use up the browser prompt.
+
+**Local notifications only.**
+Phones pause timers in background tabs, so reminders only really work while the app is open. The UI says so. Real background reminders would need Web Push + a server (started in `src/lib/push.ts`, not active).
+
+**One pin colour, icons for categories.**
+Calmer map and doesn't depend on colour (colour blindness, dark mode).
+
+**One pin per venue.**
+Two events at the same place stacked exactly on top of each other. Now it's one pin with a number.
+
+**Found while testing:**
+- Sport icon (ball with a band) looked like a no entry sign → dumbbell
+- On a 390px phone the 4th filter chip got cut off → icons hide on narrow screens
+- Focus got lost after closing a sheet with Esc because pins were redrawn → pins update in place now
+- "Now" was empty on weekday mornings → swapped some evening events for daytime ones
+
+## TODO
+- test with ~5 people, note where they get stuck
+- reflection

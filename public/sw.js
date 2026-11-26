@@ -1,0 +1,93 @@
+// no tile caching, OSM policy doesn't allow it
+// BUILD gets filled in by vite.config.ts
+const BUILD = /*__BUILD__*/ { version: "dev", files: [] };
+
+const CACHE = `zuri-tonight-${BUILD.version}`
+
+// install
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(BUILD.files))
+      .then(() => self.skipWaiting()),
+  )
+})
+
+// activate: drop old caches
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("zuri-tonight-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  )
+})
+
+// fetch
+self.addEventListener("fetch", (event) => {
+  const request = event.request
+  const url = new URL(request.url)
+
+  // own files only
+  if (request.method !== "GET" || url.origin !== self.location.origin) return
+
+  // pages: network first
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(() => caches.match("./index.html", { ignoreSearch: true })))
+    return
+  }
+
+  // events.json: stale-while-revalidate
+  if (url.pathname.endsWith("/data/events.json")) {
+    event.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        const cached = await cache.match(request)
+        const fresh = fetch(request)
+          .then((res) => {
+            if (res.ok) cache.put(request, res.clone())
+            return res
+          })
+          .catch(() => cached)
+        return cached || fresh
+      }),
+    )
+    return
+  }
+
+  // hashed assets: cache first
+  event.respondWith(
+    caches.match(request).then(
+      (cached) =>
+        cached ||
+        fetch(request).then((res) => {
+          if (res.ok) caches.open(CACHE).then((cache) => cache.put(request, res.clone()))
+          return res
+        }),
+    ),
+  )
+})
+
+// notification click -> open/focus app
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close()
+  const target = new URL(event.notification.data?.url || "./", self.location.href).href
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      const open = clients.find((c) => c.url.startsWith(self.registration.scope))
+      return open ? open.focus() : self.clients.openWindow(target)
+    }),
+  )
+})
+
+// TODO web push, needs a server (see src/lib/push.ts)
+// self.addEventListener("push", (event) => {
+//   const data = event.data ? event.data.json() : {}
+//   event.waitUntil(
+//     self.registration.showNotification(data.title || "Zuri Tonight", {
+//       body: data.body,
+//       icon: "./icons/icon-192.png",
+//       data: { url: data.url || "./" },
+//     }),
+//   )
+// })
