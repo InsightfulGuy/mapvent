@@ -32,6 +32,9 @@ import type { FilterKey, LoadedEvent, TimeMode, UserLocation, View } from "./lib
 
 // leaflet is big, load it separately
 const MapView = lazy(() => import("./components/MapView"))
+// ?map=gl -> maplibre version
+const MapLibreView = lazy(() => import("./components/MapLibreView"))
+const useGL = new URLSearchParams(window.location.search).get("map") === "gl"
 
 type Sheet =
   | { type: "detail"; id: string }
@@ -88,6 +91,10 @@ export default function App() {
     [plan.ids, eventById],
   )
   const nearActive = state.filters.includes("near") && location !== null
+  const planStops = useMemo(
+    () => planEvents.map((e) => ({ id: e.id, title: e.title, lat: e.coordinates.lat, lng: e.coordinates.lng })),
+    [planEvents],
+  )
 
   // drop plan ids that don't exist anymore (sample dates moved)
   useEffect(() => {
@@ -247,15 +254,28 @@ export default function App() {
 
         {mapMounted && !error && (
           <Suspense fallback={<p className="stage__message">Loading map…</p>}>
-            <MapView
-              items={result.items}
-              location={nearActive ? location : null}
-              planIds={plan.ids}
-              selectedId={selectedId}
-              visible={state.view === "map"}
-              fitKey={fitKey}
-              onSelectVenue={selectVenue}
-            />
+            {useGL ? (
+              <MapLibreView
+                items={result.items}
+                location={nearActive ? location : null}
+                planIds={plan.ids}
+                planStops={planStops}
+                selectedId={selectedId}
+                visible={state.view === "map"}
+                fitKey={fitKey}
+                onSelectVenue={selectVenue}
+              />
+            ) : (
+              <MapView
+                items={result.items}
+                location={nearActive ? location : null}
+                planIds={plan.ids}
+                selectedId={selectedId}
+                visible={state.view === "map"}
+                fitKey={fitKey}
+                onSelectVenue={selectVenue}
+              />
+            )}
           </Suspense>
         )}
         {state.view === "map" && empty && <div className="map-empty">{emptyState}</div>}

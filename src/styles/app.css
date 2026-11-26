@@ -480,6 +480,87 @@ button:disabled {
   box-shadow: var(--shadow-1);
 }
 
+/* maplibre version. its css sets position: relative, which collapses the map to 0 height */
+.map.maplibregl-map {
+  position: absolute;
+  inset: 0;
+  background: var(--map-bg);
+  font: inherit;
+}
+
+.maplibregl-ctrl-group {
+  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-1) !important;
+}
+
+.maplibregl-ctrl-group button {
+  width: var(--tap);
+  height: var(--tap);
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
+}
+
+.map-tools {
+  position: absolute;
+  top: 158px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.map-tool {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: var(--shadow-1);
+  font-weight: var(--fw-bold);
+}
+
+.map-tool[aria-pressed="true"] {
+  background: var(--c-text);
+  color: var(--c-bg);
+}
+
+.map-tour {
+  position: absolute;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  z-index: 2;
+  min-height: var(--tap);
+  padding: 0 var(--sp-4);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  box-shadow: var(--shadow-1);
+  font-weight: var(--fw-bold);
+}
+
+.map-tour-status {
+  position: absolute;
+  top: calc(var(--sp-3) + var(--tap) + var(--sp-2));
+  left: var(--sp-3);
+  z-index: 2;
+  margin: 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-1);
+  font-size: var(--fs-sm);
+}
+
+.map-tour-status:empty {
+  display: none;
+}
+
 /* pins */
 .pin-wrap {
   background: none;

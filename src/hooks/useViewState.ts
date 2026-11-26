@@ -40,6 +40,8 @@ export function useViewState(now: Date, location: UserLocation | null) {
     if (state.time === "date") q.set("date", state.date)
     if (state.filters.length) q.set("f", state.filters.join(","))
     if (location?.source === "area" && location.areaId && state.filters.includes("near")) q.set("area", location.areaId)
+    const map = new URLSearchParams(window.location.search).get("map")
+    if (map) q.set("map", map)
     const search = q.toString()
     window.history.replaceState(null, "", `${window.location.pathname}${search ? "?" + search : ""}`)
   }, [state, location])
