@@ -4,7 +4,7 @@ import fs from "node:fs"
 import path from "node:path"
 
 // = repo name
-const BASE = "/zuri-tonight/"
+const BASE = "/mapvent/"
 
 // writes the hashed file list into dist/sw.js
 function serviceWorkerManifest(): Plugin {

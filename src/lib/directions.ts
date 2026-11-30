@@ -1,5 +1,8 @@
+// external fallback, off: directions happen in the app (TransitPanel)
+// flip to true to show a small "open in another app" link again
+export const SHOW_EXTERNAL_DIRECTIONS = false
+
 // google maps transit link, empty origin = current location
-// TODO sbb link
 
 import type { LatLng } from "./geo"
 

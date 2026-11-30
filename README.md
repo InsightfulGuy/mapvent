@@ -1,8 +1,8 @@
-# Zuri Tonight
+# Mapvent
 
 **What can I do tonight near me?** A mobile-first web app that shows events in Zürich on a map, so finding something to do takes seconds instead of ten websites.
 
-Live: https://insightfulguy.github.io/zuri-tonight/ (no install, no login)
+Live: https://insightfulguy.github.io/mapvent/ (no install, no login)
 
 > **All events are demo data.** Event names, descriptions, venue names, prices and accessibility values are invented. Pins sit at real public places in Zürich only as general locations. Every event has `"sample": true`, and the app shows a "Demo data" label.
 
@@ -11,7 +11,8 @@ Live: https://insightfulguy.github.io/zuri-tonight/ (no install, no login)
 - Map first, list as an alternative. Both show the same events, and filters stay when you switch
 - Time: Now / Tonight / This weekend / pick a date. Past events are hidden
 - Filters: Free, Near me (device location or pick an area), Music, Step-free
-- Event details: time, place, price, accessibility, source link, "How to get there" (public transport, opens Google Maps)
+- Event details: time, place, price, accessibility, source link
+- **How to get there**: public transport connections inside the app (open data from transport.opendata.ch, no Google, no account). Arrive on time or a few minutes early, start from your location, the "Near me" area or any stop
 - **My evening**: plan 2–3 events, with gaps and overlaps shown
 - **Saved venues**
 - Reminders 30 min before planned events (local notifications, while the app is open)
@@ -22,7 +23,7 @@ Live: https://insightfulguy.github.io/zuri-tonight/ (no install, no login)
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173/zuri-tonight/
+npm run dev        # http://localhost:5173/mapvent/
 npm run build      # checks events.json + TypeScript, then builds to dist/
 npm run preview    # test the real build, incl. service worker
 ```
@@ -69,7 +70,7 @@ Edit `public/data/events.json`, then run `npm run check:data`. The build runs th
 | Tonight's events near me | **2** (Near me → Allow). "Tonight" is the default |
 | … without sharing location | **2** (Near me → pick area, shown if location is off) |
 | Free music this weekend | **3** (This weekend → Free → Music) |
-| Event details + directions | **2** (pin → How to get there) |
+| Event details + connections | **2** (pin → How to get there) |
 | Add an event to My evening | **2** from the map (pin → Add), **1** from the list (+) |
 | Save a venue | **2** (pin → Save venue) |
 
@@ -89,8 +90,10 @@ docs/                     process notes
 
 ## Dependencies
 
-React, React DOM, Leaflet. Dev: Vite, TypeScript, @vitejs/plugin-react, and type definitions. No other libraries.
+React, React DOM, MapLibre GL. Dev: Vite, TypeScript, @vitejs/plugin-react, and type definitions. No other libraries.
 
 ## Credits
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles from the OSM tile server (fine for a low-traffic demo, not for heavy use). Map library: [Leaflet](https://leafletjs.com).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, vector tiles from [OpenFreeMap](https://openfreemap.org) (no API key). Map library: [MapLibre GL JS](https://maplibre.org).
+
+Timetable data: [opentransportdata.swiss](https://opentransportdata.swiss), via [transport.opendata.ch](https://transport.opendata.ch). Your start point is rounded to ~100 m before it's sent, and nothing is sent until you tap "How to get there".

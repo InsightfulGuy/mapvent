@@ -1,4 +1,4 @@
-// vector map version: tilt, 3d buildings, fly-to, evening route. use ?map=gl
+// vector map: tilt, 3d buildings, fly-to, evening route
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { LngLatBounds, Map as GLMap, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource } from "maplibre-gl"
@@ -67,7 +67,7 @@ function addOverlays(map: GLMap) {
   const accent = cssVar("--c-accent", "#b8361a")
   const focus = cssVar("--c-focus", "#1f5fd1")
   const surface = cssVar("--c-surface", "#ffffff")
-  const dark = darkQuery().matches
+  const building = cssVar("--map-building", "#e0ddd8")
 
   if (map.getSource("openmaptiles") && !map.getLayer("building-3d")) {
     map.addLayer({
@@ -80,7 +80,7 @@ function addOverlays(map: GLMap) {
       paint: {
         "fill-extrusion-base": ["get", "render_min_height"],
         "fill-extrusion-height": ["get", "render_height"],
-        "fill-extrusion-color": dark ? "hsl(220,6%,24%)" : "hsl(35,8%,86%)",
+        "fill-extrusion-color": building,
         "fill-extrusion-opacity": 0.85,
       },
     })

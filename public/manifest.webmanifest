@@ -1,7 +1,7 @@
 {
-  "name": "Zuri Tonight: events in Zürich",
-  "short_name": "Zuri Tonight",
-  "description": "What can I do tonight near me? Events in Zürich on a map (portfolio demo with sample data).",
+  "name": "Mapvent: Zürich on a map",
+  "short_name": "Mapvent",
+  "description": "Events in Zürich on a map, with public transport directions built in (portfolio demo with sample data).",
   "id": "./",
   "start_url": "./",
   "scope": "./",

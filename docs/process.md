@@ -23,6 +23,12 @@ Calmer map and doesn't depend on colour (colour blindness, dark mode).
 **One pin per venue.**
 Two events at the same place stacked exactly on top of each other. Now it's one pin with a number.
 
+**Directions in the app, from open data.**
+"How to get there" used to open Google Maps, which throws you out of the app. Now connections come from transport.opendata.ch (Swiss open timetable data, no key, no account). Start = your location if you already used Near me, else the picked area, else a stop search. Nothing goes to the API before the tap, GPS gets rounded to ~100 m, and the panel says "Leaving now" if the event already started. The Google link is still in the code (`SHOW_EXTERNAL_DIRECTIONS`) but off.
+
+**Renamed to Mapvent.**
+It's turning more into a map app with events on the side than an events list, so "Zuri Tonight" didn't fit anymore.
+
 **Found while testing:**
 - Sport icon (ball with a band) looked like a no entry sign → dumbbell
 - On a 390px phone the 4th filter chip got cut off → icons hide on narrow screens

@@ -1,9 +1,11 @@
+import { useId, useState } from "react"
+import type { GeoResult } from "../hooks/useGeolocation"
 import { CATEGORY_INFO, formatPrice } from "../lib/categories"
-import { transitDirectionsUrl } from "../lib/directions"
 import { formatDistance } from "../lib/geo"
 import { formatLongDay, formatRange } from "../lib/time"
-import type { LoadedEvent } from "../lib/types"
+import type { LoadedEvent, UserLocation } from "../lib/types"
 import { CategoryIcon, Icon } from "./Icon"
+import { TransitPanel } from "./TransitPanel"
 
 interface Props {
   event: LoadedEvent
@@ -13,12 +15,18 @@ interface Props {
   venueSaved: boolean
   onTogglePlan: () => void
   onToggleVenue: () => void
+  // for directions
+  location: UserLocation | null
+  locating: boolean
+  onLocate: () => Promise<GeoResult>
 }
 
 const yesNoUnknown = (v: boolean | null) => (v === true ? "Yes" : v === false ? "No" : "Unknown")
 
-export function EventDetail({ event: e, now, distance, inPlan, venueSaved, onTogglePlan, onToggleVenue }: Props) {
+export function EventDetail({ event: e, now, distance, inPlan, venueSaved, onTogglePlan, onToggleVenue, location, locating, onLocate }: Props) {
   const running = e.startMs <= now.getTime() && e.endMs > now.getTime()
+  const [showTransit, setShowTransit] = useState(false)
+  const transitId = useId()
   return (
     <div className="detail">
       <p className="detail__kicker">
@@ -77,11 +85,12 @@ export function EventDetail({ event: e, now, distance, inPlan, venueSaved, onTog
           <Icon name={inPlan ? "check" : "plus"} />
           {inPlan ? "In My evening (remove)" : "Add to My evening"}
         </button>
-        <a className="btn btn--secondary" href={transitDirectionsUrl(e.coordinates)} target="_blank" rel="noopener noreferrer">
+        <button type="button" className="btn btn--secondary" aria-expanded={showTransit} aria-controls={transitId} onClick={() => setShowTransit((v) => !v)}>
           <Icon name="route" />
-          How to get there
-          <span className="visually-hidden"> (public transport, opens Google Maps)</span>
-        </a>
+          {showTransit ? "Hide directions" : "How to get there"}
+        </button>
+        {/* only mounted after the tap, so nothing is sent to the timetable api before */}
+        <div id={transitId}>{showTransit && <TransitPanel event={e} now={now} location={location} locating={locating} onLocate={onLocate} />}</div>
         <button type="button" className="btn btn--secondary" aria-pressed={venueSaved} onClick={onToggleVenue}>
           <Icon name={venueSaved ? "bookmark" : "bookmarkOutline"} />
           {venueSaved ? "Venue saved" : "Save venue"}

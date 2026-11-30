@@ -30,11 +30,8 @@ import { clearAll, readJSON, writeJSON } from "./lib/storage"
 import { formatDay, getWindow, zurichDate } from "./lib/time"
 import type { FilterKey, LoadedEvent, TimeMode, UserLocation, View } from "./lib/types"
 
-// leaflet is big, load it separately
-const MapView = lazy(() => import("./components/MapView"))
-// ?map=gl -> maplibre version
+// maplibre is big, load it separately
 const MapLibreView = lazy(() => import("./components/MapLibreView"))
-const useGL = new URLSearchParams(window.location.search).get("map") === "gl"
 
 type Sheet =
   | { type: "detail"; id: string }
@@ -210,7 +207,7 @@ export default function App() {
       </a>
 
       <header className="topbar">
-        <h1 className="brand">Zuri Tonight</h1>
+        <h1 className="brand">Mapvent</h1>
         {hasSample && <DemoBadge onClick={() => setSheet({ type: "info" })} />}
         <button type="button" className="icon-btn topbar__info" onClick={() => setSheet({ type: "info" })} aria-label="About, privacy and settings">
           <Icon name="info" />
@@ -254,28 +251,16 @@ export default function App() {
 
         {mapMounted && !error && (
           <Suspense fallback={<p className="stage__message">Loading map…</p>}>
-            {useGL ? (
-              <MapLibreView
-                items={result.items}
-                location={nearActive ? location : null}
-                planIds={plan.ids}
-                planStops={planStops}
-                selectedId={selectedId}
-                visible={state.view === "map"}
-                fitKey={fitKey}
-                onSelectVenue={selectVenue}
-              />
-            ) : (
-              <MapView
-                items={result.items}
-                location={nearActive ? location : null}
-                planIds={plan.ids}
-                selectedId={selectedId}
-                visible={state.view === "map"}
-                fitKey={fitKey}
-                onSelectVenue={selectVenue}
-              />
-            )}
+            <MapLibreView
+              items={result.items}
+              location={nearActive ? location : null}
+              planIds={plan.ids}
+              planStops={planStops}
+              selectedId={selectedId}
+              visible={state.view === "map"}
+              fitKey={fitKey}
+              onSelectVenue={selectVenue}
+            />
           </Suspense>
         )}
         {state.view === "map" && empty && <div className="map-empty">{emptyState}</div>}
@@ -303,6 +288,7 @@ export default function App() {
       <BottomSheet open={!!detailEvent} title={detailEvent?.title ?? ""} onClose={() => setSheet(null)}>
         {detailEvent && (
           <EventDetail
+            key={detailEvent.id} // new event = fresh panel state
             event={detailEvent}
             now={now}
             distance={detailItem?.distance ?? (location && nearActive ? distanceM(location, detailEvent.coordinates) : undefined)}
@@ -310,6 +296,9 @@ export default function App() {
             venueSaved={saved.isSaved(detailEvent.venueId)}
             onTogglePlan={() => togglePlan(detailEvent.id)}
             onToggleVenue={() => toggleVenue(detailEvent)}
+            location={location}
+            locating={geo.status === "locating"}
+            onLocate={geo.request}
           />
         )}
       </BottomSheet>
@@ -360,7 +349,7 @@ export default function App() {
         <NotificationExplainer onYes={() => void answerExplainer(true)} onNotNow={() => void answerExplainer(false)} />
       </BottomSheet>
 
-      <BottomSheet open={sheet?.type === "info"} title="About Zuri Tonight" onClose={() => setSheet(null)}>
+      <BottomSheet open={sheet?.type === "info"} title="About Mapvent" onClose={() => setSheet(null)}>
         <InfoSheet
           permission={permission}
           canPrompt={install.canPrompt}

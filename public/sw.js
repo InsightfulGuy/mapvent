@@ -2,7 +2,9 @@
 // BUILD gets filled in by vite.config.ts
 const BUILD = /*__BUILD__*/ { version: "dev", files: [] };
 
-const CACHE = `zuri-tonight-${BUILD.version}`
+const CACHE = `mapvent-${BUILD.version}`
+// old name, so caches from before the rename get cleaned up too
+const OLD_PREFIXES = ["mapvent-", "zuri-tonight-"]
 
 // install
 self.addEventListener("install", (event) => {
@@ -19,7 +21,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("zuri-tonight-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => OLD_PREFIXES.some((p) => k.startsWith(p)) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   )
 })
@@ -29,7 +31,8 @@ self.addEventListener("fetch", (event) => {
   const request = event.request
   const url = new URL(request.url)
 
-  // own files only
+  // own files only. tiles and the transit api (transport.opendata.ch) are
+  // other origins, so their responses never land in this cache
   if (request.method !== "GET" || url.origin !== self.location.origin) return
 
   // pages: network first
@@ -84,7 +87,7 @@ self.addEventListener("notificationclick", (event) => {
 // self.addEventListener("push", (event) => {
 //   const data = event.data ? event.data.json() : {}
 //   event.waitUntil(
-//     self.registration.showNotification(data.title || "Zuri Tonight", {
+//     self.registration.showNotification(data.title || "Mapvent", {
 //       body: data.body,
 //       icon: "./icons/icon-192.png",
 //       data: { url: data.url || "./" },
