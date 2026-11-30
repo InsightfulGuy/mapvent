@@ -88,9 +88,10 @@ interface RawConnection {
 }
 
 interface RawLocation {
-  id?: string | null
+  id?: string | null // addresses and places have none
   name?: string | null
   type?: string | null
+  coordinate?: { x?: number | null; y?: number | null } | null // x = latitude, y = longitude (sic)
 }
 
 // ---------- helpers ----------
@@ -239,20 +240,55 @@ export async function fetchConnections(q: ConnectionQuery, opts: { signal?: Abor
   return value
 }
 
-export async function searchStops(query: string, signal?: AbortSignal): Promise<Stop[]> {
-  const key = `s|${query.toLowerCase()}`
-  const hit = cached<Stop[]>(key)
+// /locations, cached. the docs say a result can be type "refine" (= ask again), those are skipped
+async function locations(query: string, type: "station" | "poi" | "address" | "all", signal?: AbortSignal): Promise<RawLocation[]> {
+  const key = `l|${type}|${query.toLowerCase()}`
+  const hit = cached<RawLocation[]>(key)
   if (hit) return hit
-
-  const params = new URLSearchParams({ query, type: "station" })
+  const params = new URLSearchParams({ query, type })
   const data = (await getJson(`${API}/locations?${params}`, signal)) as { stations?: RawLocation[] }
   if (!Array.isArray(data?.stations)) throw new TransitError("bad-response")
-  // the docs say a result can be type "refine" (= ask again). skip those and anything without an id
-  const value = data.stations
-    .filter((s) => s.type !== "refine" && clean(s.id) && clean(s.name))
-    .map((s) => ({ id: clean(s.id)!, name: clean(s.name)! }))
+  const value = data.stations.filter((s) => s.type !== "refine" && clean(s.name))
   cache.set(key, { at: Date.now(), value })
   return value
+}
+
+export async function searchStops(query: string, signal?: AbortSignal): Promise<Stop[]> {
+  const list = await locations(query, "station", signal)
+  return list.filter((s) => clean(s.id)).map((s) => ({ id: clean(s.id)!, name: clean(s.name)! }))
+}
+
+// a place on the map: stop, address or point of interest (openstreetmap data, searched on their server)
+export interface Place {
+  id: string
+  name: string
+  lat: number
+  lng: number
+}
+
+const toPlace = (s: RawLocation): Place | null => {
+  const lat = s.coordinate?.x
+  const lng = s.coordinate?.y
+  if (typeof lat !== "number" || typeof lng !== "number") return null
+  return { id: clean(s.id) ?? `${lat},${lng}`, name: clean(s.name)!, lat, lng }
+}
+
+// for typing in a search field: stops first, then addresses and places
+export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
+  const list = await locations(query, "all", signal)
+  return list.map(toPlace).filter((p): p is Place => p !== null)
+}
+
+// best single guess for a free text location like "Rote Fabrik, Zürich".
+// with a number in it (house number, postcode) it's probably an address, so try that first.
+// otherwise a place name first ("Seestrasse 395" once matched a petrol station called "Seestrasse")
+export async function findPlace(text: string, signal?: AbortSignal): Promise<Place | null> {
+  const order = /\d/.test(text) ? (["address", "poi", "station"] as const) : (["poi", "address", "station"] as const)
+  for (const type of order) {
+    const hit = (await locations(text, type, signal)).map(toPlace).find((p) => p !== null)
+    if (hit) return hit
+  }
+  return null
 }
 
 // ---------- formatting ----------

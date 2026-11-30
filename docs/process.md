@@ -26,6 +26,9 @@ Two events at the same place stacked exactly on top of each other. Now it's one 
 **Directions in the app, from open data.**
 "How to get there" used to open Google Maps, which throws you out of the app. Now connections come from transport.opendata.ch (Swiss open timetable data, no key, no account). Start = your location if you already used Near me, else the picked area, else a stop search. Nothing goes to the API before the tap, GPS gets rounded to ~100 m, and the panel says "Leaving now" if the event already started. The Google link is still in the code (`SHOW_EXTERNAL_DIRECTIONS`) but off.
 
+**Calendar events on the map, without a server.**
+A web app can't read the phone's calendar, and Google Calendar feeds can't be fetched from a browser (no CORS header, checked). So events come in by sharing: Samsung Calendar → Share → ICS file → Mapvent (Android share target, the service worker parks the file and the app picks it up), or by importing a file. The location text gets looked up (address first if it has a number in it, after "Seestrasse 395" first matched a petrol station). If nothing is found, you search for the place yourself.
+
 **Renamed to Mapvent.**
 It's turning more into a map app with events on the side than an events list, so "Zuri Tonight" didn't fit anymore.
 

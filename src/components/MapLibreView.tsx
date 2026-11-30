@@ -18,8 +18,21 @@ export interface PlanStop {
   lng: number
 }
 
+// your own calendar events
+export interface MinePin {
+  id: string
+  title: string
+  when: string // "Sat 5 Dec 20:00", for the label
+  lat: number
+  lng: number
+}
+
+const CALENDAR_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M7 2h2v2h6V2h2v2h3v17H4V4h3V2zM6 9v10h12V9H6zm2 2h3v3H8v-3z"/></svg>`
+
 interface Props {
   items: ResultItem[]
+  mine: MinePin[]
+  onSelectMine: (id: string) => void
   location: UserLocation | null
   planIds: string[]
   planStops: PlanStop[]
@@ -108,7 +121,7 @@ function addOverlays(map: GLMap) {
   })
 }
 
-export default function MapLibreView({ items, location, planIds, planStops, selectedId, visible, fitKey, onSelectVenue }: Props) {
+export default function MapLibreView({ items, mine, onSelectMine, location, planIds, planStops, selectedId, visible, fitKey, onSelectVenue }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<GLMap | null>(null)
   const markersRef = useRef(new Map<string, { marker: Marker; group: VenueGroup }>())
@@ -204,6 +217,36 @@ export default function MapLibreView({ items, location, planIds, planStops, sele
       markersRef.current.set(g.venueId, { marker, group: g })
     }
   }, [groups])
+
+  // calendar pins, separate from the event pins so filters don't hide them
+  const onSelectMineRef = useRef(onSelectMine)
+  onSelectMineRef.current = onSelectMine
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const markers = mine.map((m) => {
+      const el = document.createElement("div")
+      el.className = "pin-wrap"
+      el.style.width = el.style.height = "44px"
+      el.tabIndex = 0
+      el.setAttribute("role", "button")
+      el.setAttribute("aria-label", `Your calendar: ${m.title}, ${m.when}`)
+      el.innerHTML = `<span class="pin pin--mine">${CALENDAR_SVG}</span>`
+      const open = (ev: Event) => {
+        ev.stopPropagation()
+        onSelectMineRef.current(m.id)
+      }
+      el.addEventListener("click", open)
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault()
+          open(ev)
+        }
+      })
+      return new Marker({ element: el, anchor: "bottom" }).setLngLat([m.lng, m.lat]).addTo(map)
+    })
+    return () => markers.forEach((mk) => mk.remove())
+  }, [mine])
 
   // update pins in place, recreating them loses keyboard focus
   useEffect(() => {

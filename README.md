@@ -14,6 +14,7 @@ Live: https://insightfulguy.github.io/mapvent/ (no install, no login)
 - Event details: time, place, price, accessibility, source link
 - **How to get there**: public transport connections inside the app (open data from transport.opendata.ch, no Google, no account). Arrive on time or a few minutes early, start from your location, the "Near me" area or any stop
 - **My evening**: plan 2–3 events, with gaps and overlaps shown
+- **Your calendar**: share an event from your calendar app to Mapvent (Android, installed app) or import an `.ics` file. It shows up as its own pin with directions. The location text is looked up on transport.opendata.ch, everything else stays on the device
 - **Saved venues**
 - Reminders 30 min before planned events (local notifications, while the app is open)
 - Installable (PWA), opens instantly after the first visit, the list works offline

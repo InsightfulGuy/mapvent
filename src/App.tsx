@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { BottomNav } from "./components/BottomNav"
 import { BottomSheet } from "./components/BottomSheet"
+import { CalendarDetail } from "./components/CalendarDetail"
+import { CalendarSection } from "./components/CalendarSection"
 import { DemoBadge } from "./components/DemoBadge"
 import { EmptyState } from "./components/EmptyState"
 import { EventDetail } from "./components/EventDetail"
@@ -16,7 +18,9 @@ import { ResultSummary } from "./components/ResultSummary"
 import { SavedVenuesSheet } from "./components/SavedVenuesSheet"
 import { TimeControl } from "./components/TimeControl"
 import { Toast, ToastContext } from "./components/Toast"
+import { useCalendar } from "./hooks/useCalendar"
 import { useEvents } from "./hooks/useEvents"
+import { looksLikeCalendar, type ImportResult } from "./lib/calendar"
 import { GEO_MESSAGES, useGeolocation } from "./hooks/useGeolocation"
 import { useInstallPrompt } from "./hooks/useInstallPrompt"
 import { explainerDismissed, setExplainerDismissed, useNotificationPermission, useReminders } from "./hooks/useNotifications"
@@ -27,7 +31,7 @@ import { useViewState } from "./hooks/useViewState"
 import { applyFilters } from "./lib/filters"
 import { AREAS, distanceM, OUTSIDE_CITY_M, ZURICH_CENTER } from "./lib/geo"
 import { clearAll, readJSON, writeJSON } from "./lib/storage"
-import { formatDay, getWindow, zurichDate } from "./lib/time"
+import { formatDay, formatTime, getWindow, zurichDate } from "./lib/time"
 import type { FilterKey, LoadedEvent, TimeMode, UserLocation, View } from "./lib/types"
 
 // maplibre is big, load it separately
@@ -37,6 +41,7 @@ type Sheet =
   | { type: "detail"; id: string }
   | { type: "venue"; ids: string[] }
   | { type: "evening" }
+  | { type: "mine"; id: string } // one of your calendar events
   | { type: "saved" }
   | { type: "info" }
   | { type: "location"; message: string | null }
@@ -61,6 +66,7 @@ export default function App() {
 
   const plan = usePlan()
   const saved = useSavedVenues()
+  const calendar = useCalendar()
   const geo = useGeolocation()
   const { permission, request: requestNotifications } = useNotificationPermission()
   const install = useInstallPrompt()
@@ -100,6 +106,51 @@ export default function App() {
   }, [events.length, eventById, plan.ids, plan.remove])
 
   useReminders(planEvents, permission, showToast)
+
+  // calendar events with a place, not over yet -> pins
+  const minePins = useMemo(
+    () =>
+      calendar.entries
+        .filter((e) => e.coordinates && e.endMs > now.getTime())
+        .map((e) => ({ id: e.id, title: e.title, when: `${formatDay(e.startMs)} ${formatTime(e.startMs)}`, lat: e.coordinates!.lat, lng: e.coordinates!.lng })),
+    [calendar.entries, now],
+  )
+
+  const reportImport = (r: ImportResult) => {
+    if (r.entries.length === 0) {
+      showToast(r.skippedPast ? "Nothing upcoming in that file (only past events)." : "No events found in that file.")
+      return
+    }
+    const one = r.entries.length === 1
+    showToast(`${one ? "1 event" : `${r.entries.length} events`} added${r.notFound ? `, ${r.notFound} without a place on the map yet` : ""}.`)
+    // a single event: open it right away
+    setSheet(one ? { type: "mine", id: r.entries[0].id } : { type: "evening" })
+  }
+
+  const importText = async (text: string) => {
+    if (!looksLikeCalendar(text)) {
+      showToast("That wasn't a calendar event. In your calendar app, share it as an ICS file.")
+      return
+    }
+    try {
+      reportImport(await calendar.importText(text))
+    } catch {
+      showToast("The calendar file couldn't be read.")
+    }
+  }
+
+  // shared from another app (android share -> mapvent): sw.js parked it in the "share-inbox" cache
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("shared") || !("caches" in window)) return
+    void (async () => {
+      const inbox = await caches.open("share-inbox")
+      const res = await inbox.match("shared")
+      if (!res) return
+      await inbox.delete("shared")
+      await importText(await res.text())
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on start
+  }, [])
 
   const setFilters = (filters: FilterKey[]) => setState((s) => ({ ...s, filters }))
   const addFilter = (key: FilterKey) => setState((s) => (s.filters.includes(key) ? s : { ...s, filters: [...s.filters, key] }))
@@ -182,6 +233,7 @@ export default function App() {
     clearAll()
     plan.clear()
     saved.clear()
+    calendar.clear()
     showToast("Your saved data was cleared.")
   }
 
@@ -195,6 +247,7 @@ export default function App() {
   const detailItem = detailEvent ? result.items.find((i) => i.event.id === detailEvent.id) : undefined
   const venueItems = sheet?.type === "venue" ? result.items.filter((i) => sheet.ids.includes(i.event.id)) : []
   const selectedId = sheet?.type === "detail" ? sheet.id : null
+  const mineEntry = sheet?.type === "mine" ? calendar.entries.find((e) => e.id === sheet.id) : undefined
 
   const empty = !loading && !error && result.items.length === 0
   const emptyState = <EmptyState state={state} onRemoveFilter={removeFilter} onTime={(t) => setTime(t)} outOfDemoRange={outOfDemoRange} />
@@ -253,6 +306,8 @@ export default function App() {
           <Suspense fallback={<p className="stage__message">Loading map…</p>}>
             <MapLibreView
               items={result.items}
+              mine={minePins}
+              onSelectMine={(id) => setSheet({ type: "mine", id })}
               location={nearActive ? location : null}
               planIds={plan.ids}
               planStops={planStops}
@@ -321,6 +376,33 @@ export default function App() {
           onClear={plan.clear}
           onEnableNotifications={() => setSheet({ type: "notify", returnTo: { type: "evening" } })}
         />
+        <CalendarSection
+          entries={calendar.entries}
+          now={now}
+          importing={calendar.importing}
+          onImportFile={(file) => void file.text().then(importText)}
+          onOpen={(id) => setSheet({ type: "mine", id })}
+          onRemove={calendar.remove}
+        />
+      </BottomSheet>
+
+      <BottomSheet open={!!mineEntry} title={mineEntry?.title ?? ""} onClose={() => setSheet(null)}>
+        {mineEntry && (
+          <CalendarDetail
+            key={mineEntry.id}
+            entry={mineEntry}
+            now={now}
+            location={location}
+            locating={geo.status === "locating"}
+            onLocate={geo.request}
+            onSetPlace={(p) => calendar.setPlace(mineEntry.id, p)}
+            onRemove={() => {
+              calendar.remove(mineEntry.id)
+              setSheet(null)
+              showToast("Removed from Mapvent. It's still in your calendar.")
+            }}
+          />
+        )}
       </BottomSheet>
 
       <BottomSheet open={sheet?.type === "saved"} title="Saved venues" onClose={() => setSheet(null)}>

@@ -18,7 +18,7 @@ import {
   type Stop,
   type TransitErrorKind,
 } from "../lib/transit"
-import type { LoadedEvent, UserLocation } from "../lib/types"
+import type { UserLocation } from "../lib/types"
 import { Icon } from "./Icon"
 import { StopSearch } from "./StopSearch"
 
@@ -57,8 +57,16 @@ const ERROR_TEXT: Record<TransitErrorKind, string> = {
   "bad-response": "The timetable sent something unexpected.",
 }
 
+// anything with a place and a time: a demo event or one from your calendar
+export interface Destination {
+  startMs: number
+  endMs: number
+  venueName: string
+  coordinates: { lat: number; lng: number }
+}
+
 interface Props {
-  event: LoadedEvent
+  event: Destination
   now: Date
   location: UserLocation | null // from "near me", if used
   locating: boolean

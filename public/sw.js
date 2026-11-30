@@ -5,6 +5,8 @@ const BUILD = /*__BUILD__*/ { version: "dev", files: [] };
 const CACHE = `mapvent-${BUILD.version}`
 // old name, so caches from before the rename get cleaned up too
 const OLD_PREFIXES = ["mapvent-", "zuri-tonight-"]
+// shared calendar file waiting for the app (name without the prefix, so activate doesn't delete it)
+const INBOX = "share-inbox"
 
 // install
 self.addEventListener("install", (event) => {
@@ -30,6 +32,23 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request
   const url = new URL(request.url)
+
+  // android "share -> mapvent" (share_target in the manifest) arrives as a POST.
+  // there's no server to receive it, so the file is parked in a small cache and the
+  // app opens with ?shared=1 and picks it up from there
+  if (request.method === "POST" && url.pathname.endsWith("/share-target")) {
+    event.respondWith(
+      (async () => {
+        const form = await request.formData()
+        const file = form.get("file")
+        const body = file && typeof file !== "string" ? await file.text() : String(form.get("text") || "")
+        const inbox = await caches.open(INBOX)
+        await inbox.put("shared", new Response(body))
+        return Response.redirect(new URL("./?shared=1", self.registration.scope).href, 303)
+      })(),
+    )
+    return
+  }
 
   // own files only. tiles and the transit api (transport.opendata.ch) are
   // other origins, so their responses never land in this cache
