@@ -41,22 +41,10 @@ export interface LoadedEvent extends EventItem {
   endMs: number
 }
 
-export type View = "map" | "list"
-export type TimeMode = "now" | "tonight" | "weekend" | "date"
-export type FilterKey = "free" | "near" | "music" | "stepFree"
-
+// your position, only in memory (never in the url or storage)
 export interface UserLocation {
-  source: "gps" | "area"
+  source: "gps"
   lat: number
   lng: number
   label: string
-  areaId?: string
-}
-
-export interface ViewState {
-  view: View
-  time: TimeMode
-  /** YYYY-MM-DD */
-  date: string
-  filters: FilterKey[]
 }

@@ -1,13 +1,9 @@
 // everything in zurich time via Intl, no date lib
 
-import type { TimeMode } from "./types"
-
 export const TZ = "Europe/Zurich"
 
 // before 5am still counts as last night
 export const DAY_STARTS_AT = 5
-export const NIGHT_STARTS_AT = 17
-export const NOW_LOOKAHEAD_HOURS = 2
 
 const HOUR = 60 * 60 * 1000
 
@@ -80,46 +76,6 @@ export function nightOf(now: Date): ZurichParts {
   return zurichParts(addZurichDays(now, -1))
 }
 
-export interface TimeWindow {
-  from: number // ms
-  to: number // ms
-}
-
-export function getWindow(mode: TimeMode, now: Date, pickedDate: string): TimeWindow {
-  const nowMs = now.getTime()
-  switch (mode) {
-    case "now":
-      return { from: nowMs, to: nowMs + NOW_LOOKAHEAD_HOURS * HOUR }
-
-    case "tonight": {
-      const n = nightOf(now)
-      return {
-        from: zurichDate(n.year, n.month, n.day, NIGHT_STARTS_AT).getTime(),
-        to: zurichDate(n.year, n.month, n.day + 1, DAY_STARTS_AT).getTime(),
-      }
-    }
-
-    case "weekend": {
-      // fri 17:00 -> mon 05:00
-      const n = nightOf(now)
-      const daysToFriday = n.weekday <= 5 ? 5 - n.weekday : -(n.weekday - 5)
-      return {
-        from: zurichDate(n.year, n.month, n.day + daysToFriday, NIGHT_STARTS_AT).getTime(),
-        to: zurichDate(n.year, n.month, n.day + daysToFriday + 3, DAY_STARTS_AT).getTime(),
-      }
-    }
-
-    case "date": {
-      const [y, m, d] = pickedDate.split("-").map(Number)
-      if (!y || !m || !d) return getWindow("tonight", now, pickedDate)
-      return {
-        from: zurichDate(y, m, d, DAY_STARTS_AT).getTime(),
-        to: zurichDate(y, m, d + 1, DAY_STARTS_AT).getTime(),
-      }
-    }
-  }
-}
-
 // formatting
 
 const timeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" })
@@ -140,11 +96,4 @@ export function relativeDayLabel(ms: number, now: Date): string {
   if (diffDays === 0) return "Today"
   if (diffDays === 1) return "Tomorrow"
   return formatDay(ms)
-}
-
-export const TIME_LABELS: Record<TimeMode, string> = {
-  now: "Now",
-  tonight: "Tonight",
-  weekend: "This weekend",
-  date: "Date",
 }

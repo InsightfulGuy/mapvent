@@ -1,64 +1,17 @@
-import type { FilterKey, LoadedEvent, UserLocation } from "./types"
-import type { TimeWindow } from "./time"
-import { distanceM, NEAR_RADIUS_M } from "./geo"
+// which sample events show on the map when "sample events" is on: the coming week
+import type { LoadedEvent } from "./types"
 
 export interface ResultItem {
   event: LoadedEvent
-  /** metres */
-  distance?: number
-  running: boolean
+  running: boolean // already started, not over yet
 }
 
-export interface FilterResult {
-  items: ResultItem[]
-  /** hidden because stepFree is null */
-  unknownAccessHidden: number
-}
+const WEEK_MS = 7 * 86_400_000
 
-export function applyFilters(
-  events: LoadedEvent[],
-  window: TimeWindow,
-  filters: FilterKey[],
-  location: UserLocation | null,
-  now: Date,
-): FilterResult {
+export function upcomingSamples(events: LoadedEvent[], now: Date): ResultItem[] {
   const nowMs = now.getTime()
-  const has = (f: FilterKey) => filters.includes(f)
-  const useNear = has("near") && location !== null
-  let unknownAccessHidden = 0
-  const items: ResultItem[] = []
-
-  for (const e of events) {
-    if (e.endMs <= nowMs) continue
-    if (!(e.endMs > window.from && e.startMs < window.to)) continue
-
-    if (has("free") && e.price !== 0) continue
-    if (has("music") && e.category !== "music") continue
-
-    let distance: number | undefined
-    if (useNear) {
-      distance = distanceM(location, e.coordinates)
-      if (distance > NEAR_RADIUS_M) continue
-    }
-
-    // unknown != no, count them so the ui can say so
-    if (has("stepFree") && e.accessibility.stepFree !== true) {
-      if (e.accessibility.stepFree === null) unknownAccessHidden++
-      continue
-    }
-
-    items.push({ event: e, distance, running: e.startMs <= nowMs })
-  }
-
-  items.sort((a, b) =>
-    useNear ? (a.distance ?? 0) - (b.distance ?? 0) || a.event.startMs - b.event.startMs : a.event.startMs - b.event.startMs,
-  )
-  return { items, unknownAccessHidden }
-}
-
-export const FILTER_LABELS: Record<FilterKey, string> = {
-  free: "Free",
-  near: "Near me",
-  music: "Music",
-  stepFree: "Step-free",
+  return events
+    .filter((e) => e.endMs > nowMs && e.startMs < nowMs + WEEK_MS)
+    .sort((a, b) => a.startMs - b.startMs)
+    .map((event) => ({ event, running: event.startMs <= nowMs }))
 }

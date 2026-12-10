@@ -17,30 +17,39 @@ export function InfoSheet({ permission, canPrompt, installed, onInstall, onEnabl
   return (
     <div className="info">
       <p>
-        <strong>What can I do tonight near me?</strong> Mapvent puts events in Zürich on one map, with public transport directions built in, so finding something takes seconds, not ten websites.
+        <strong>A small map of my own.</strong> Mapvent is a map for Zürich without the extras of a big maps app: the map, public transport
+        directions, and the events I put in my calendar. No account, no ads, no Google.
       </p>
 
-      <h3 className="section-title">Demo data</h3>
+      <h3 className="section-title">Your calendar on the map</h3>
       <p>
-        All events are <strong>invented</strong> for this portfolio project: names, descriptions, venue names, prices and accessibility values. The pins sit at
-        real public places in Zürich only to show a believable map. Dates move along with the current week so there's always something on.
+        Share an event from your calendar app to Mapvent (Android, with the app installed), or import a calendar file (.ics) under Upcoming.
+        If the event has a location, it shows up as a pin with directions and a reminder before it starts.
+      </p>
+
+      <h3 className="section-title">Sample events</h3>
+      <p>
+        The "Sample events" switch shows invented events, so the map isn't empty when you try the app without your own calendar. Names,
+        descriptions, venues, prices and accessibility values are made up. The pins sit at real public places in Zürich. The dates move
+        along with the current week.
       </p>
 
       <h3 className="section-title">Your data</h3>
       <p>
-        No account, no tracking. Your location is only used on your device. My evening and saved venues are stored in this browser
-        {storageAvailable ? "." : ", but storage is blocked here, so they'll be forgotten when you close the page."}
+        Your calendar events stay in this browser
+        {storageAvailable ? "." : ", but storage is blocked here, so they'll be forgotten when you close the page."} Your location is only
+        used when you tap "locate me" or ask for directions, and is never stored.
       </p>
       <p>
-        When you ask for directions, your start point (rounded to about 100 m) and the destination are sent to{" "}
-        <a href="https://transport.opendata.ch/privacy.html">transport.opendata.ch</a> to find connections. Their server keeps request
-        logs for 30 days. Nothing is sent before you tap "How to get there".
+        Two things go to <a href="https://transport.opendata.ch/privacy.html">transport.opendata.ch</a>: the location text of an imported
+        event (to find it on the map), and, when you ask for directions, your start point (rounded to about 100 m) and the destination. Their
+        server keeps request logs for 30 days.
       </p>
       <button type="button" className="btn btn--ghost" onClick={onClearData}>
         Clear my data
       </button>
 
-      <h3 className="section-title">Notifications</h3>
+      <h3 className="section-title">Reminders</h3>
       <NotificationStatus permission={permission} onEnable={onEnableNotifications} />
 
       <h3 className="section-title">Add to home screen</h3>
@@ -55,7 +64,7 @@ export function InfoSheet({ permission, canPrompt, installed, onInstall, onEnabl
         <a href={ATTRIBUTION.url}>{ATTRIBUTION.text}</a>, via <a href="https://transport.opendata.ch">transport.opendata.ch</a>.
       </p>
       <p>
-        A portfolio project by Tristan · <a href="https://insightfulguy.github.io/">insightfulguy.github.io</a>
+        By Tristan · <a href="https://insightfulguy.github.io/">insightfulguy.github.io</a>
       </p>
     </div>
   )

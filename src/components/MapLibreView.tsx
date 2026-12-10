@@ -1,17 +1,18 @@
-// vector map: tilt, 3d buildings, fly-to, evening route
+// the map: tilt, 3d buildings, fly-to, your calendar pins, today's route
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { LngLatBounds, Map as GLMap, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
 // default worker path breaks once vite bundles it
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url"
-import { NEAR_RADIUS_M, ZURICH_CENTER } from "../lib/geo"
+import { ZURICH_CENTER } from "../lib/geo"
 import type { ResultItem } from "../lib/filters"
 import type { UserLocation } from "../lib/types"
 import { Icon } from "./Icon"
 import { groupByVenue, pinHtml, pinLabel, type VenueGroup } from "./pins"
 
-export interface PlanStop {
+// one of today's own events, for the route line and the fly-through
+export interface Stop {
   id: string
   title: string
   lat: number
@@ -30,15 +31,15 @@ export interface MinePin {
 const CALENDAR_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M7 2h2v2h6V2h2v2h3v17H4V4h3V2zM6 9v10h12V9H6zm2 2h3v3H8v-3z"/></svg>`
 
 interface Props {
-  items: ResultItem[]
+  items: ResultItem[] // sample events, empty when switched off
   mine: MinePin[]
   onSelectMine: (id: string) => void
   location: UserLocation | null
-  planIds: string[]
-  planStops: PlanStop[]
+  locating: boolean
+  onLocate: () => void
+  todayStops: Stop[]
   selectedId: string | null
-  visible: boolean
-  fitKey: string
+  fitKey: string // changes -> fit the map to all pins
   onSelectVenue: (eventIds: string[]) => void
 }
 
@@ -56,22 +57,11 @@ setWorkerUrl(workerUrl)
 
 const EMPTY ={ type: "FeatureCollection" as const, features: [] }
 
-function circle(lat: number, lng: number, radiusM: number, steps = 64) {
-  const coords: [number, number][] = []
-  for (let i = 0; i <= steps; i++) {
-    const a = (i / steps) * Math.PI * 2
-    const dLat = (radiusM * Math.sin(a)) / 111_320
-    const dLng = (radiusM * Math.cos(a)) / (111_320 * Math.cos((lat * Math.PI) / 180))
-    coords.push([lng + dLng, lat + dLat])
-  }
-  return { type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates: [coords] } }
-}
-
 function point(lat: number, lng: number) {
   return { type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: [lng, lat] } }
 }
 
-function line(stops: PlanStop[]) {
+function line(stops: Stop[]) {
   return { type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: stops.map((s) => [s.lng, s.lat]) } }
 }
 
@@ -99,10 +89,6 @@ function addOverlays(map: GLMap) {
     })
   }
 
-  map.addSource("near", { type: "geojson", data: EMPTY })
-  map.addLayer({ id: "near-fill", type: "fill", source: "near", paint: { "fill-color": accent, "fill-opacity": 0.06 } })
-  map.addLayer({ id: "near-line", type: "line", source: "near", paint: { "line-color": accent, "line-width": 1.5, "line-dasharray": [3, 3] } })
-
   map.addSource("route", { type: "geojson", data: EMPTY })
   map.addLayer({
     id: "route",
@@ -121,7 +107,7 @@ function addOverlays(map: GLMap) {
   })
 }
 
-export default function MapLibreView({ items, mine, onSelectMine, location, planIds, planStops, selectedId, visible, fitKey, onSelectVenue }: Props) {
+export default function MapLibreView({ items, mine, onSelectMine, location, locating, onLocate, todayStops, selectedId, fitKey, onSelectVenue }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<GLMap | null>(null)
   const markersRef = useRef(new Map<string, { marker: Marker; group: VenueGroup }>())
@@ -136,17 +122,16 @@ export default function MapLibreView({ items, mine, onSelectMine, location, plan
   onSelectRef.current = onSelectVenue
 
   // latest overlay data, used after a style reload
-  const overlayRef = useRef({ location, planStops })
-  overlayRef.current = { location, planStops }
+  const overlayRef = useRef({ location, todayStops })
+  overlayRef.current = { location, todayStops }
 
   const syncOverlays = () => {
     const map = mapRef.current
     if (!map) return
-    const { location, planStops } = overlayRef.current
+    const { location, todayStops } = overlayRef.current
     const set = (id: string, data: object) => (map.getSource(id) as GeoJSONSource | undefined)?.setData(data as never)
-    set("near", location ? circle(location.lat, location.lng, NEAR_RADIUS_M) : EMPTY)
     set("you", location ? point(location.lat, location.lng) : EMPTY)
-    set("route", planStops.length >= 2 ? line(planStops) : EMPTY)
+    set("route", todayStops.length >= 2 ? line(todayStops) : EMPTY)
   }
 
   // create map once
@@ -254,10 +239,10 @@ export default function MapLibreView({ items, mine, onSelectMine, location, plan
       const ids = group.items.map((i) => i.event.id)
       const selected = selectedId !== null && ids.includes(selectedId)
       const el = marker.getElement()
-      el.innerHTML = pinHtml(group, selected, ids.some((id) => planIds.includes(id)))
+      el.innerHTML = pinHtml(group, selected, false)
       el.style.zIndex = selected ? "2" : ""
     }
-  }, [groups, planIds, selectedId])
+  }, [groups, selectedId])
 
   // fly to the selected pin, keep it above the sheet
   useEffect(() => {
@@ -268,22 +253,26 @@ export default function MapLibreView({ items, mine, onSelectMine, location, plan
     map.flyTo({ center: [g.lng, g.lat], zoom: Math.max(map.getZoom(), 15.5), pitch: tilted ? 55 : 0, offset: [0, -140], speed: 0.9 })
   }, [selectedId])
 
-  useEffect(syncOverlays, [location, planStops])
+  useEffect(syncOverlays, [location, todayStops])
 
-  // fit to results, only on filter change
+  // located -> go there
+  useEffect(() => {
+    if (location) mapRef.current?.flyTo({ center: [location.lng, location.lat], zoom: Math.max(mapRef.current.getZoom(), 15), speed: 1.2 })
+  }, [location])
+
+  // all pins: samples + your own events
+  const allPoints = (): [number, number][] => [...groups.map((g): [number, number] => [g.lng, g.lat]), ...mine.map((m): [number, number] => [m.lng, m.lat])]
+
+  // fit when the set of pins changes (samples switched, events imported), not on every small update
   useEffect(() => {
     const map = mapRef.current
-    if (!map || groups.length === 0) return
+    const points = allPoints()
+    if (!map || points.length === 0) return
     const b = new LngLatBounds()
-    groups.forEach((g) => b.extend([g.lng, g.lat]))
-    if (location) b.extend([location.lng, location.lat])
+    points.forEach((p) => b.extend(p))
     map.fitBounds(b, { padding: 60, maxZoom: 15, pitch: tilted ? 45 : 0 })
-  }, [fitKey, groups.length === 0])
-
-  // was hidden, re-measure
-  useEffect(() => {
-    if (visible) mapRef.current?.resize()
-  }, [visible])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on fitKey
+  }, [fitKey])
 
   const toggleTilt = () => {
     const next = !tilted
@@ -293,44 +282,48 @@ export default function MapLibreView({ items, mine, onSelectMine, location, plan
 
   const fitAll = () => {
     const map = mapRef.current
-    if (!map || groups.length === 0) return
+    const points = allPoints()
+    if (!map || points.length === 0) return
     const b = new LngLatBounds()
-    groups.forEach((g) => b.extend([g.lng, g.lat]))
+    points.forEach((p) => b.extend(p))
     map.fitBounds(b, { padding: 60, maxZoom: 15 })
   }
 
   const playTour = async () => {
     const map = mapRef.current
-    if (!map || planStops.length === 0) return
+    if (!map || todayStops.length === 0) return
     tourCancel.current = false
-    for (const [i, s] of planStops.entries()) {
+    for (const [i, s] of todayStops.entries()) {
       if (tourCancel.current) break
-      setTour(`${i + 1}/${planStops.length} · ${s.title}`)
+      setTour(`${i + 1}/${todayStops.length} · ${s.title}`)
       map.flyTo({ center: [s.lng, s.lat], zoom: 16.5, pitch: 62, bearing: -20 + i * 60, speed: 0.6, curve: 1.6 })
       await new Promise((r) => map.once("moveend", r))
       if (tourCancel.current) break
       await sleep(1800)
     }
     setTour(null)
-    if (!tourCancel.current && planStops.length > 1) {
+    if (!tourCancel.current && todayStops.length > 1) {
       const b = new LngLatBounds()
-      planStops.forEach((s) => b.extend([s.lng, s.lat]))
+      todayStops.forEach((s) => b.extend([s.lng, s.lat]))
       map.fitBounds(b, { padding: 80, maxZoom: 16, pitch: 45, bearing: 0 })
     }
   }
 
   return (
-    <div className="map-wrap" hidden={!visible}>
-      <div ref={container} className="map" role="region" aria-label="Event map. Use the list view for the same events as a list." />
+    <div className="map-wrap">
+      <div ref={container} className="map" role="region" aria-label="Map. Your events are also listed under Upcoming." />
       <div className="map-tools">
+        <button type="button" className="map-tool" onClick={onLocate} disabled={locating} aria-label={locating ? "Finding your location" : "Show my location"}>
+          <Icon name="location" />
+        </button>
         <button type="button" className="map-tool" onClick={toggleTilt} aria-pressed={tilted} aria-label="3D view">
           3D
         </button>
-        <button type="button" className="map-tool" onClick={fitAll} aria-label="Show all events on the map">
+        <button type="button" className="map-tool" onClick={fitAll} aria-label="Show all pins">
           <Icon name="fit" />
         </button>
       </div>
-      {planStops.length > 0 && (
+      {todayStops.length > 1 && (
         <button
           type="button"
           className="map-tour"
@@ -340,7 +333,7 @@ export default function MapLibreView({ items, mine, onSelectMine, location, plan
             mapRef.current?.stop()
           }}
         >
-          {tour ? "Stop" : "▶ Fly through my evening"}
+          {tour ? "Stop" : "▶ Fly through today"}
         </button>
       )}
       <p className="map-tour-status" role="status">
@@ -348,7 +341,7 @@ export default function MapLibreView({ items, mine, onSelectMine, location, plan
       </p>
       {offline && (
         <p className="map-offline" role="status">
-          You're offline. The map needs a connection, but the List view works.
+          You're offline. The map needs a connection, your events are still under Upcoming.
         </p>
       )}
     </div>

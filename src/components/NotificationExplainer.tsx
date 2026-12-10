@@ -16,9 +16,9 @@ export function NotificationExplainer({ onYes, onNotNow }: Props) {
       </div>
       <p className="explainer__lead">Want a heads-up {REMINDER_MINUTES} minutes before your event?</p>
       <ul className="explainer__points">
-        <li>Only for events in My evening.</li>
+        <li>Only for events from your calendar.</li>
         <li>No ads, no tracking, you can turn it off any time.</li>
-        <li>Version 1: reminders arrive while the app is open.</li>
+        <li>For now, reminders arrive while the app is open.</li>
       </ul>
       <div className="explainer__actions">
         <button type="button" className="btn btn--primary" onClick={onYes}>

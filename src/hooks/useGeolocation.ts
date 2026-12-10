@@ -38,8 +38,8 @@ export function useGeolocation() {
 }
 
 export const GEO_MESSAGES: Record<Exclude<GeoStatus, "idle" | "locating" | "ok">, string> = {
-  denied: "Location access is off for this site. No problem: pick your area instead.",
-  unavailable: "Your location couldn't be found right now. Pick your area instead.",
-  timeout: "Finding your location took too long. Pick your area instead.",
-  unsupported: "This browser can't share a location. Pick your area instead.",
+  denied: "Location access is off for this site. You can turn it on in the browser's site settings.",
+  unavailable: "Your location couldn't be found right now.",
+  timeout: "Finding your location took too long. Try again.",
+  unsupported: "This browser can't share a location.",
 }

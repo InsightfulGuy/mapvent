@@ -11,12 +11,14 @@ interface EventsState {
   retry: () => void
 }
 
-export function useEvents(now: Date): EventsState {
+// sample events, only loaded once "sample events" is switched on
+export function useEvents(now: Date, enabled: boolean): EventsState {
   const [file, setFile] = useState<EventsFile | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    if (!enabled || file) return
     let cancelled = false
     setError(null)
     loadEvents()
@@ -25,7 +27,8 @@ export function useEvents(now: Date): EventsState {
     return () => {
       cancelled = true
     }
-  }, [attempt])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- file only gates a second load
+  }, [attempt, enabled])
 
   // only redo when the day changes
   const dayKey = toDateKey(now)
@@ -37,7 +40,7 @@ export function useEvents(now: Date): EventsState {
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
   return {
     events,
-    loading: !file && !error,
+    loading: enabled && !file && !error,
     error,
     hasSample: events.some((e) => e.sample),
     retry,

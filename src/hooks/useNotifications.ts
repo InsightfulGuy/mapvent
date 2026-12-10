@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from "react"
 import { getPermission, requestPermission, showNotification, REMINDER_MINUTES, type NotifyPermission } from "../lib/notifications"
 import { readJSON, writeJSON } from "../lib/storage"
 import { formatTime } from "../lib/time"
-import type { LoadedEvent } from "../lib/types"
+// anything with a start time and a place: your calendar events
+interface Remindable {
+  id: string
+  title: string
+  startMs: number
+  venueName: string
+}
 
 // recheck on focus, could have changed in settings
 export function useNotificationPermission() {
@@ -28,12 +34,12 @@ export function useNotificationPermission() {
 }
 
 // reminders 30 min before, only while app is open
-export function useReminders(planEvents: LoadedEvent[], permission: NotifyPermission, onInApp: (text: string) => void) {
+export function useReminders(events: Remindable[], permission: NotifyPermission, onInApp: (text: string) => void) {
   useEffect(() => {
     const timers: number[] = []
     const now = Date.now()
 
-    for (const e of planEvents) {
+    for (const e of events) {
       const remindAt = e.startMs - REMINDER_MINUTES * 60_000
       const delay = remindAt - now
       // past, or too far for setTimeout (~24 days)
@@ -54,7 +60,7 @@ export function useReminders(planEvents: LoadedEvent[], permission: NotifyPermis
       )
     }
     return () => timers.forEach((t) => window.clearTimeout(t))
-  }, [planEvents, permission, onInApp])
+  }, [events, permission, onInApp])
 }
 
 export const explainerDismissed = () => readJSON<boolean>("notifyExplainerDismissed", false)
