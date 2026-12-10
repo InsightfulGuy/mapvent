@@ -1,7 +1,7 @@
 {
-  "name": "Mapvent: Zürich on a map",
+  "name": "Mapvent: my map for Zürich",
   "short_name": "Mapvent",
-  "description": "Events in Zürich on a map, with public transport directions built in (portfolio demo with sample data).",
+  "description": "My own small map for Zürich: public transport directions and my calendar events on the map.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -6,7 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css"
 // default worker path breaks once vite bundles it
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url"
 import { ZURICH_CENTER } from "../lib/geo"
-import type { ResultItem } from "../lib/filters"
+import type { ResultItem } from "../lib/samples"
 import type { UserLocation } from "../lib/types"
 import { Icon } from "./Icon"
 import { groupByVenue, pinHtml, pinLabel, type VenueGroup } from "./pins"
@@ -187,7 +187,7 @@ export default function MapLibreView({ items, mine, onSelectMine, location, loca
       el.tabIndex = 0
       el.setAttribute("role", "button")
       el.setAttribute("aria-label", pinLabel(g))
-      el.innerHTML = pinHtml(g, false, false)
+      el.innerHTML = pinHtml(g, false)
       el.addEventListener("click", (ev) => {
         ev.stopPropagation()
         onSelectRef.current(ids)
@@ -203,7 +203,7 @@ export default function MapLibreView({ items, mine, onSelectMine, location, loca
     }
   }, [groups])
 
-  // calendar pins, separate from the event pins so filters don't hide them
+  // calendar pins, separate from the sample pins
   const onSelectMineRef = useRef(onSelectMine)
   onSelectMineRef.current = onSelectMine
   useEffect(() => {
@@ -239,7 +239,7 @@ export default function MapLibreView({ items, mine, onSelectMine, location, loca
       const ids = group.items.map((i) => i.event.id)
       const selected = selectedId !== null && ids.includes(selectedId)
       const el = marker.getElement()
-      el.innerHTML = pinHtml(group, selected, false)
+      el.innerHTML = pinHtml(group, selected)
       el.style.zIndex = selected ? "2" : ""
     }
   }, [groups, selectedId])

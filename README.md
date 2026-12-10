@@ -1,24 +1,27 @@
 # Mapvent
 
-**What can I do tonight near me?** A mobile-first web app that shows events in Zürich on a map, so finding something to do takes seconds instead of ten websites.
+My own small map for Zürich. Basically the parts of Google Maps I actually use, without the rest: a map, public transport directions, and the events I put in my calendar. No account, no ads, no Google.
 
 Live: https://insightfulguy.github.io/mapvent/ (no install, no login)
 
-> **All events are demo data.** Event names, descriptions, venue names, prices and accessibility values are invented. Pins sit at real public places in Zürich only as general locations. Every event has `"sample": true`, and the app shows a "Demo data" label.
-
 ## What it does
 
-- Map first, list as an alternative. Both show the same events, and filters stay when you switch
-- Time: Now / Tonight / This weekend / pick a date. Past events are hidden
-- Filters: Free, Near me (device location or pick an area), Music, Step-free
-- Event details: time, place, price, accessibility, source link
-- **How to get there**: public transport connections inside the app (open data from transport.opendata.ch, no Google, no account). Arrive on time or a few minutes early, start from your location, the "Near me" area or any stop
-- **My evening**: plan 2–3 events, with gaps and overlaps shown
-- **Your calendar**: share an event from your calendar app to Mapvent (Android, installed app) or import an `.ics` file. It shows up as its own pin with directions. The location text is looked up on transport.opendata.ch, everything else stays on the device
-- **Saved venues**
-- Reminders 30 min before planned events (local notifications, while the app is open)
-- Installable (PWA), opens instantly after the first visit, the list works offline
-- Light and dark mode, keyboard and screen-reader friendly, respects reduced motion
+- **Map**: vector map with tilt and 3D buildings, "locate me", light and dark
+- **Your calendar on the map**: share an event from your calendar app to Mapvent (Android, installed app) or import an `.ics` file. If it has a location, it becomes a pin. Location not found or wrong? Search for the place
+- **Directions**: public transport inside the app (open data from transport.opendata.ch). Arrive on time or 5/10/15 min early, start from your location or any stop. 3 connections with lines, changes, walking time, platforms and delays
+- **Upcoming**: your coming events in one list. Several on one day → route line + "fly through today"
+- **Reminders** 30 min before your events (local notifications, while the app is open)
+- **Sample events**: a switch for invented events, so the map isn't empty for someone trying it without their own calendar. Off by default
+- Installable (PWA), opens instantly after the first visit, keyboard and screen-reader friendly, respects reduced motion
+
+## Taps
+
+| Task | Taps |
+|---|---|
+| Put a calendar event on the map | Calendar app: event → Share → ICS file → Mapvent |
+| Directions to it | **2** (pin → How to get there) |
+| See where you are | **1** (locate button) |
+| Try it with sample events | **1** (Sample events) |
 
 ## Run it
 
@@ -26,14 +29,22 @@ Live: https://insightfulguy.github.io/mapvent/ (no install, no login)
 npm install
 npm run dev        # http://localhost:5173/mapvent/
 npm run build      # checks events.json + TypeScript, then builds to dist/
-npm run preview    # test the real build, incl. service worker
+npm run preview    # test the real build, incl. service worker and sharing
 ```
 
-Deploys to GitHub Pages automatically on every push to `main` (`.github/workflows/deploy.yml`).
+Deploys to GitHub Pages on every push to `main` (`.github/workflows/deploy.yml`).
 
-## Add or change events
+Sharing from the calendar only works on the live site with the app installed (Android lists installed web apps in the share menu). Importing a file works everywhere.
 
-Edit `public/data/events.json`, then run `npm run check:data`. The build runs this check too, so broken data never goes live.
+## Privacy
+
+- Calendar events stay in the browser (localStorage). "Clear my data" in the info sheet deletes them
+- Your position is only used after you tap "locate me" or ask for directions, and never stored
+- Sent to transport.opendata.ch: the location text of an imported event (to find it on the map), and for directions your start point (rounded to ~100 m) and the destination. Nothing before you tap
+
+## Sample events
+
+`public/data/events.json`, only loaded when the switch is on. All invented: names, venues, prices, accessibility. Pins sit at real public places. They're written for one week (`sampleAnchorWeek`) and the app copies them onto last, this and next week, so they never run out. `npm run check:data` checks the file (the build runs it too).
 
 ```json
 {
@@ -53,48 +64,26 @@ Edit `public/data/events.json`, then run `npm run check:data`. The build runs th
 }
 ```
 
-- `category`: music, art, party, talk, sport, other
-- `start` / `end`: ISO with offset (`+01:00` winter, `+02:00` summer)
-- `price`: CHF, `0` = free
-- `stepFree` / `quiet`: `true`, `false` or `null` (= unknown, never guess)
-- `sourceUrl`: `null` or an `https://` link to the original event
-- `sample`: `true` for demo events
-
-**Rolling sample dates:** sample events are written for one week (`sampleAnchorWeek`). The app copies them onto last, this and next week, so the demo never looks empty. Real events (`"sample": false`) are never moved.
-
-**Real data later:** `scripts/import-events.mjs` is a scaffold (TODOs only) for iCal/RSS feeds and Stadt Zürich open data. No scraping of commercial sites.
-
-## Taps for the main tasks
-
-| Task | Taps |
-|---|---|
-| Tonight's events near me | **2** (Near me → Allow). "Tonight" is the default |
-| … without sharing location | **2** (Near me → pick area, shown if location is off) |
-| Free music this weekend | **3** (This weekend → Free → Music) |
-| Event details + connections | **2** (pin → How to get there) |
-| Add an event to My evening | **2** from the map (pin → Add), **1** from the list (+) |
-| Save a venue | **2** (pin → Save venue) |
-
 ## Structure
 
 ```
-public/data/events.json   the events
-public/sw.js              hand-written service worker
+public/sw.js              hand-written service worker (offline + receives shared calendar files)
 public/manifest.webmanifest
-scripts/                  data check + import scaffold
-src/styles/tokens.css     ALL colours, fonts, spacing (restyle here)
-src/lib/                  plain logic: time windows, filters, storage, notifications…
-src/hooks/                React state: plan, saved venues, location, permissions…
+public/data/events.json   sample events
+scripts/check-events.mjs  checks events.json
+src/styles/tokens.css     all colours, fonts, spacing (restyle here)
+src/lib/                  plain logic: calendar files, transit api, time, storage, notifications
+src/hooks/                React state: calendar, connections, location, permissions
 src/components/           UI
 docs/                     process notes
 ```
 
 ## Dependencies
 
-React, React DOM, MapLibre GL. Dev: Vite, TypeScript, @vitejs/plugin-react, and type definitions. No other libraries.
+React, React DOM, MapLibre GL. Dev: Vite, TypeScript, @vitejs/plugin-react, type definitions. Nothing else, the calendar reader and the transit client are written by hand.
 
 ## Credits
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, vector tiles from [OpenFreeMap](https://openfreemap.org) (no API key). Map library: [MapLibre GL JS](https://maplibre.org).
 
-Timetable data: [opentransportdata.swiss](https://opentransportdata.swiss), via [transport.opendata.ch](https://transport.opendata.ch). Your start point is rounded to ~100 m before it's sent, and nothing is sent until you tap "How to get there".
+Timetable data: [opentransportdata.swiss](https://opentransportdata.swiss), via [transport.opendata.ch](https://transport.opendata.ch).

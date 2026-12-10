@@ -100,19 +100,18 @@ button:disabled {
 }
 
 /* ============ layout ============ */
-/* controls are first in the html but go to the bottom on phones */
+/* header, map, bottom bar. same on every screen size */
 .app {
   /* pinned to the visible screen instead of 100dvh, which changes size with the address bar */
   position: fixed;
   inset: 0;
   display: grid;
   grid-template-columns: 100%;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     "header"
     "banner"
     "stage"
-    "controls"
     "nav";
 }
 
@@ -174,64 +173,15 @@ button:disabled {
   color: var(--c-text-muted);
 }
 
-.controls {
-  grid-area: controls;
-  display: grid;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-3) var(--sp-2);
-  background: var(--c-surface);
-  border-top: 1px solid var(--c-border);
-  box-shadow: var(--shadow-2);
-  z-index: 500; /* above the map */
-}
-
 .bottom-nav {
   grid-area: nav;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--c-surface);
   border-top: 1px solid var(--c-border);
   z-index: 500;
-}
-
-/* Wide screens: controls in a left column, results on the right. */
-@media (min-width: 900px) {
-  .app {
-    grid-template-columns: 400px minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-areas:
-      "header stage"
-      "banner stage"
-      "controls stage"
-      "nav stage";
-  }
-
-  .controls {
-    align-content: start;
-    min-height: 0;
-    overflow-y: auto; /* page doesn't scroll anymore, so this column does on short windows */
-    box-shadow: none;
-    border-top: none;
-    border-right: 1px solid var(--c-border);
-  }
-
-  .topbar,
-  .install-banner,
-  .bottom-nav {
-    border-right: 1px solid var(--c-border);
-  }
-}
-
-/* ============ controls ============ */
-
-.summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  min-height: 28px;
-  font-size: var(--fs-sm);
 }
 
 .link-btn {
@@ -246,124 +196,7 @@ button:disabled {
   font-weight: var(--fw-medium);
 }
 
-/* Filter chips: one row, scrolls sideways if it doesn't fit. */
-.chips {
-  display: flex;
-  gap: var(--sp-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin-inline: calc(var(--sp-3) * -1);
-  padding: 2px var(--sp-3) 4px;
-}
-
-.chips::-webkit-scrollbar {
-  display: none;
-}
-
-.chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--tap);
-  padding: 0 var(--sp-3);
-  border: 1.5px solid var(--c-border);
-  border-radius: var(--radius-pill);
-  background: var(--c-surface);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  white-space: nowrap;
-}
-
-.chip__icon {
-  display: inline-flex;
-}
-
 /* Narrow phones: drop the icons so all four filters fit on one row. */
-@media (max-width: 430px) {
-  .chip {
-    padding: 0 var(--sp-3);
-  }
-
-  .chip__icon {
-    display: none;
-  }
-}
-
-.chip[aria-pressed="true"] {
-  background: var(--c-text);
-  border-color: var(--c-text);
-  color: var(--c-bg);
-}
-
-/* Time control: four segments. Real radio inputs, visually hidden. */
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
-  margin: 0;
-  padding: 3px;
-  border: none;
-  border-radius: var(--radius-md);
-  background: var(--c-surface-2);
-}
-
-.segmented__option {
-  position: relative;
-}
-
-.segmented__option input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-}
-
-.segmented__option span {
-  display: grid;
-  place-items: center;
-  min-height: var(--tap);
-  padding: 0 var(--sp-1);
-  border-radius: calc(var(--radius-md) - 3px);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  text-align: center;
-  line-height: 1.15;
-  cursor: pointer;
-}
-
-.segmented__option input:checked + span {
-  background: var(--c-surface);
-  box-shadow: var(--shadow-1);
-  font-weight: var(--fw-bold);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-.segmented__option input:focus-visible + span {
-  outline: 3px solid var(--c-focus);
-  outline-offset: 1px;
-}
-
-.date-input {
-  grid-column: 1 / -1;
-  min-height: var(--tap);
-  margin-top: var(--sp-1);
-  padding: 0 var(--sp-3);
-  border: 1.5px solid var(--c-border);
-  border-radius: var(--radius-sm);
-  background: var(--c-surface);
-}
-
-/* Kept in the page (but invisible) so showPicker() can open it. */
-.date-input--hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
 
 .nav-btn {
   display: grid;
@@ -429,19 +262,6 @@ button:disabled {
   background: var(--c-surface);
   box-shadow: var(--shadow-1);
   font-size: var(--fs-sm);
-}
-
-.map-empty {
-  position: absolute;
-  left: var(--sp-3);
-  right: var(--sp-3);
-  bottom: var(--sp-5);
-  z-index: 450;
-  max-width: 420px;
-  margin-inline: auto;
-  border-radius: var(--radius-md);
-  background: var(--c-surface);
-  box-shadow: var(--shadow-1);
 }
 
 /* maplibre version. its css sets position: relative, which collapses the map to 0 height */
@@ -589,8 +409,7 @@ button:disabled {
   outline-offset: 2px;
 }
 
-.pin__count,
-.pin__planned {
+.pin__count {
   position: absolute;
   top: -6px;
   right: -8px;
@@ -606,12 +425,6 @@ button:disabled {
   text-align: center;
 }
 
-.pin__planned {
-  top: auto;
-  bottom: -4px;
-  right: -8px;
-}
-
 .pin__free {
   position: absolute;
   left: 40px;
@@ -625,36 +438,6 @@ button:disabled {
   font-weight: var(--fw-bold);
   line-height: 18px;
   white-space: nowrap;
-}
-
-/* ============ list ============ */
-
-.list-scroll {
-  position: absolute;
-  inset: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain; /* scrolling past the end doesn't drag the page */
-  background: var(--c-bg);
-  overscroll-behavior: contain;
-}
-
-.list {
-  max-width: 720px;
-  margin-inline: auto;
-  padding: var(--sp-2) var(--sp-3) var(--sp-5);
-}
-
-.day-group__title {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: var(--sp-3) var(--sp-1) var(--sp-2);
-  background: var(--c-bg);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--c-text-muted);
 }
 
 .event-list {
@@ -673,11 +456,6 @@ button:disabled {
   border: 1px solid var(--c-border);
   border-radius: var(--radius-md);
   background: var(--c-surface);
-}
-
-.event-row--planned {
-  border-color: var(--c-accent);
-  background: var(--c-accent-soft);
 }
 
 .event-row__main {
@@ -724,23 +502,6 @@ button:disabled {
   color: var(--c-text-muted);
 }
 
-.event-row__add {
-  border: 1.5px solid var(--c-border);
-}
-
-.event-row__add[aria-pressed="true"] {
-  background: var(--c-accent);
-  border-color: var(--c-accent);
-  color: var(--c-accent-ink);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 2px;
-}
-
 .tag {
   display: inline-flex;
   align-items: center;
@@ -751,16 +512,6 @@ button:disabled {
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
   white-space: nowrap;
-}
-
-.tag--strong {
-  border-color: var(--c-text);
-  font-weight: var(--fw-bold);
-}
-
-.tag--muted {
-  border-style: dashed;
-  color: var(--c-text-muted);
 }
 
 .tag--live {
@@ -851,9 +602,6 @@ button:disabled {
 
 /* ---- detail ---- */
 .detail,
-.plan,
-.saved,
-.location,
 .info,
 .explainer {
   display: grid;
@@ -923,8 +671,6 @@ button:disabled {
 .calendar {
   display: grid;
   gap: var(--sp-3);
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--c-border);
 }
 
 .file-btn {
@@ -1137,59 +883,6 @@ input:focus-visible + .file-btn {
   font-weight: var(--fw-bold);
 }
 
-/* ---- My evening ---- */
-.timeline {
-  display: grid;
-  gap: var(--sp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.timeline__gap {
-  padding: var(--sp-1) var(--sp-4);
-  border-left: 2px dashed var(--c-border);
-  margin-left: var(--sp-4);
-  font-size: var(--fs-sm);
-  color: var(--c-text-muted);
-}
-
-.timeline__gap--warn {
-  color: var(--c-warn);
-  font-weight: var(--fw-bold);
-}
-
-.timeline__card {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-md);
-}
-
-.timeline__item--over .timeline__card {
-  opacity: 0.6;
-}
-
-.timeline__main {
-  flex: 1;
-  display: grid;
-  gap: 2px;
-  padding: var(--sp-3);
-  border: none;
-  background: none;
-  text-align: left;
-}
-
-.timeline__time {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-.timeline__title {
-  font-weight: var(--fw-bold);
-}
-
 /* ---- saved venues ---- */
 .saved__list,
 .area-list {
@@ -1221,34 +914,6 @@ input:focus-visible + .file-btn {
 .saved__name {
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
-}
-
-.demo-notify {
-  display: grid;
-  gap: var(--sp-3);
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--c-border);
-}
-
-.notify-preview {
-  display: flex;
-  gap: var(--sp-3);
-  padding: var(--sp-3);
-  border-radius: var(--radius-md);
-  background: var(--c-surface-2);
-  box-shadow: var(--shadow-1);
-}
-
-.notify-preview img {
-  border-radius: var(--radius-sm);
-}
-
-.notify-preview__title {
-  font-weight: var(--fw-bold);
-}
-
-.notify-preview__body {
-  font-size: var(--fs-sm);
 }
 
 /* ---- location ---- */
@@ -1415,33 +1080,11 @@ input:focus-visible + .file-btn {
   inset: -6px 0;
 }
 
-.notice {
-  padding: var(--sp-3) var(--sp-4);
-  border-left: 4px solid var(--c-warn);
-  border-radius: var(--radius-sm);
-  background: var(--c-surface-2);
-}
-
 .empty {
   display: grid;
   gap: var(--sp-3);
   padding: var(--sp-5) var(--sp-4);
   text-align: center;
-}
-
-.empty__title {
-  font-weight: var(--fw-bold);
-}
-
-.empty__text {
-  color: var(--c-text-muted);
-}
-
-.empty__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--sp-2);
 }
 
 .toast-region {

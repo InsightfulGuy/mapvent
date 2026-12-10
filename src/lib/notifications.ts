@@ -1,4 +1,4 @@
-// local only for now. timers get paused in background tabs, real reminders need push (push.ts)
+// local only. timers get paused in background tabs, so reminders arrive while the app is open
 
 export type NotifyPermission = "unsupported" | "default" | "granted" | "denied"
 
@@ -32,11 +32,11 @@ export function isStandalone(): boolean {
 export function permissionExplanation(p: NotifyPermission): string {
   switch (p) {
     case "granted":
-      return "On. You'll get a reminder 30 minutes before events in My evening, while the app is open."
+      return "On. You'll get a reminder 30 minutes before your calendar events, while the app is open."
     case "denied":
       return "Blocked. To turn them on, allow notifications for this site in your browser or phone settings."
     case "default":
-      return "Not asked yet. We'll only ask after you add an event or save a venue."
+      return "Not asked yet. We'll only ask after you import a calendar event."
     case "unsupported":
       return isIOS() && !isStandalone()
         ? "On iPhone, notifications only work after you add the app to your home screen (Share → Add to Home Screen)."

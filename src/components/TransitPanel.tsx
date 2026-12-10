@@ -68,7 +68,7 @@ export interface Destination {
 interface Props {
   event: Destination
   now: Date
-  location: UserLocation | null // from "near me", if used
+  location: UserLocation | null // if you tapped "locate me" before
   locating: boolean
   onLocate: () => Promise<GeoResult>
 }
@@ -76,7 +76,7 @@ interface Props {
 export function TransitPanel({ event: e, now, location, locating, onLocate }: Props) {
   const headingId = useId()
   const earlyId = useId()
-  // start: what was chosen here before, else "near me" position/area, else ask
+  // start: what was chosen here before, else your located position, else ask
   const [start, setStart] = useState<Start | null>(() => rememberedStart ?? (location ? fromLocation(location) : null))
   const [editing, setEditing] = useState(false)
   const [geoText, setGeoText] = useState<string | null>(null)

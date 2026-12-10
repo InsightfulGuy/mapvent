@@ -1,6 +1,6 @@
 // a pin with several sample events at one place: pick one
 import { CATEGORY_INFO, formatPrice } from "../lib/categories"
-import type { ResultItem } from "../lib/filters"
+import type { ResultItem } from "../lib/samples"
 import { formatTime, relativeDayLabel } from "../lib/time"
 import { CategoryIcon } from "./Icon"
 

@@ -1,4 +1,4 @@
-// "from your calendar" in My evening: import button + your upcoming events
+// "Upcoming": your calendar events + import button
 import { useId } from "react"
 import type { CalendarEntry } from "../lib/calendar"
 import { formatDay, formatRange } from "../lib/time"
@@ -19,8 +19,8 @@ export function CalendarSection({ entries, now, importing, onImportFile, onOpen,
 
   return (
     <section className="calendar" aria-labelledby={`${fileId}-h`}>
-      <h3 id={`${fileId}-h`} className="section-title">
-        From your calendar
+      <h3 id={`${fileId}-h`} className="visually-hidden">
+        Your calendar events
       </h3>
 
       {upcoming.length > 0 ? (

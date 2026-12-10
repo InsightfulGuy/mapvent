@@ -102,14 +102,3 @@ self.addEventListener("notificationclick", (event) => {
   )
 })
 
-// TODO web push, needs a server (see src/lib/push.ts)
-// self.addEventListener("push", (event) => {
-//   const data = event.data ? event.data.json() : {}
-//   event.waitUntil(
-//     self.registration.showNotification(data.title || "Mapvent", {
-//       body: data.body,
-//       icon: "./icons/icon-192.png",
-//       data: { url: data.url || "./" },
-//     }),
-//   )
-// })
